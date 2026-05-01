@@ -115,7 +115,6 @@ async def get_asset_forecast(asset_id: str, horizon_hours: int = 24):
 
     return {"asset_id": asset_id, "asset_name": asset["name"], "forecast": forecast}
 
-    return {"asset_id": asset_id, "asset_name": asset["name"], "forecast": forecast}
 
 
 @router.get("/summary/by-type")

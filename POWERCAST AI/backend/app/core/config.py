@@ -58,14 +58,28 @@ class Settings(BaseSettings):
         """Check if real weather API is available"""
         return bool(self.openweather_api_key)
 
-    # ENTSO-E (European Grid Data)
+    # India Grid Data (POSOCO / SRLDC / IEX)
+    # Set INDIA_GRID_API_KEY when IEX or POSOCO API is available
+    india_grid_api_key: str = ""
+    india_grid_base_url: str = "https://www.nldc.in"
+
+    # Keep ENTSO-E keys as optional (for international comparison, unused by default)
     entsoe_api_key: str = ""
     entsoe_base_url: str = "https://web-api.tp.entsoe.eu/api"
 
     @property
     def use_real_grid_api(self) -> bool:
-        """Check if real grid API is available"""
-        return bool(self.entsoe_api_key)
+        """Check if real Indian grid API is available"""
+        return bool(self.india_grid_api_key)
+
+    # Groq LLM (for AI optimization suggestions and chat assistant)
+    groq_api_key: str = ""
+    groq_model: str = "llama3-8b-8192"
+
+    @property
+    def use_groq(self) -> bool:
+        """Check if Groq LLM is configured"""
+        return bool(self.groq_api_key)
 
     # =========================================
     # ML Model Configuration

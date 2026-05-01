@@ -64,7 +64,7 @@ async def lifespan(app: FastAPI):
         f"Weather API: {'REAL (OpenWeather)' if weather_service.use_real_api else 'SIMULATED'}"
     )
     logger.info(
-        f"Grid API: {'REAL (ENTSO-E)' if grid_service.use_real_api else 'SIMULATED'}"
+        f"Grid API: {'REAL (POSOCO/IEX)' if grid_service.use_real_api else 'SIMULATED (Southern Grid/TNEB)'}"
     )
 
     # Check Supabase
@@ -170,12 +170,15 @@ async def health():
     return {
         "status": "healthy",
         "environment": settings.environment,
+        "mode": "production" if settings.use_supabase else "demo",
         "services": {
             "ml_service": health_check,
             "database": db_status,
             "weather_api": "real" if settings.use_real_weather_api else "simulated",
-            "grid_api": "real" if settings.use_real_grid_api else "simulated",
+            "grid_api": "real (POSOCO/IEX)" if settings.use_real_grid_api else "simulated (Southern Grid)",
+            "ai_suggestions": "groq_llm" if settings.use_groq else "templates",
         },
+        "region": "Southern Regional Grid / TNEB",
     }
 
 
@@ -202,15 +205,20 @@ async def get_public_config():
 
 
 @app.get("/api/v1/weather/current")
-async def get_current_weather(lat: float = 47.3769, lon: float = 8.5417):
-    """Get current weather for a location (default: Zurich)"""
+async def get_current_weather(
+    lat: float = 13.0827,   # Default: Chennai (Tamil Nadu)
+    lon: float = 80.2707,
+):
+    """Get current weather for a location (default: Chennai, Tamil Nadu)"""
     service = get_weather_service()
     return await service.get_current_weather(lat, lon)
 
 
 @app.get("/api/v1/weather/forecast")
 async def get_weather_forecast(
-    lat: float = 47.3769, lon: float = 8.5417, hours: int = 48
+    lat: float = 13.0827,   # Default: Chennai
+    lon: float = 80.2707,
+    hours: int = 48,
 ):
     """Get weather forecast for a location"""
     service = get_weather_service()
@@ -218,15 +226,18 @@ async def get_weather_forecast(
 
 
 @app.get("/api/v1/grid/prices")
-async def get_grid_prices(area: str = "CH", hours: int = 24):
-    """Get day-ahead electricity prices"""
+async def get_grid_prices(
+    area: str = "TN",   # Tamil Nadu
+    hours: int = 24,
+):
+    """Get day-ahead IEX electricity prices (INR/MWh)"""
     service = get_grid_service()
     return await service.get_day_ahead_prices(area, hours)
 
 
 @app.get("/api/v1/grid/load")
-async def get_grid_load(area: str = "CH"):
-    """Get current grid load"""
+async def get_grid_load(area: str = "TN"):
+    """Get current grid load for Tamil Nadu / Southern Region"""
     service = get_grid_service()
     return await service.get_grid_load(area)
 

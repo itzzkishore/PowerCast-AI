@@ -4,7 +4,7 @@ Multi-region forecasting with region_code routing.
 NO MOCK DATA - Requires real uploaded data.
 """
 from fastapi import APIRouter, Query, HTTPException
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 from datetime import datetime
 
 from app.services.ml_inference import (

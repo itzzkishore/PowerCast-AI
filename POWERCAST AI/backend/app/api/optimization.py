@@ -105,83 +105,185 @@ class OptimizationSummary(BaseModel):
 # AI Suggestion Generator
 # =========================================
 
-# Template suggestions for generating AI recommendations
+# India / Tamil Nadu specific template suggestions
+# Used as fallback when Groq LLM is not configured
 SUGGESTION_TEMPLATES = [
     {
         "type": "dispatch",
         "priority": "high",
-        "title": "Optimize Solar Farm Output During Peak Hours",
-        "description": "Based on weather forecasts, increase Solar Farm Alpha output by 15% between 10:00-14:00 to capitalize on optimal irradiance conditions.",
-        "impact_metric": "Revenue Increase",
-        "impact_value": "+CHF 12,500/day",
-        "confidence": 92.5,
-    },
-    {
-        "type": "maintenance",
-        "priority": "medium",
-        "title": "Schedule Preventive Maintenance for Hydro Station",
-        "description": "Efficiency degradation detected in Hydro Station Beta turbines. Schedule maintenance during low-demand period (02:00-05:00) to minimize production loss.",
-        "impact_metric": "Efficiency Recovery",
-        "impact_value": "+8.3%",
-        "confidence": 87.0,
+        "title": "Maximize Solar Injection During Afternoon Surplus",
+        "description": "Solar generation forecast shows 3,200 MW surplus between 12:00–15:00 IST. Reduce thermal dispatch by 1,500 MW and export surplus to Northern Region via PGCIL corridor.",
+        "impact_metric": "Revenue / Cost Savings",
+        "impact_value": "₹2.8 Crore/day",
+        "confidence": 91.5,
     },
     {
         "type": "cost",
         "priority": "high",
-        "title": "Shift Load to Off-Peak Grid Pricing",
-        "description": "Grid prices expected to drop 23% between 22:00-06:00. Consider shifting flexible loads and storage charging to this window.",
-        "impact_metric": "Cost Savings",
-        "impact_value": "-CHF 8,200/week",
-        "confidence": 95.0,
-    },
-    {
-        "type": "efficiency",
-        "priority": "medium",
-        "title": "Adjust Wind Farm Blade Pitch Angles",
-        "description": "Wind pattern analysis suggests adjusting blade pitch by 2.3° on Wind Farm Delta turbines 5-8 for optimal energy capture.",
-        "impact_metric": "Output Increase",
-        "impact_value": "+42 MWh/day",
-        "confidence": 84.5,
-    },
-    {
-        "type": "dispatch",
-        "priority": "low",
-        "title": "Coordinate Nuclear Plant Ramping",
-        "description": "Forecasted demand dip at 03:00. Consider reducing Nuclear Plant Gamma output by 5% to maintain grid stability and reduce wear.",
-        "impact_metric": "Fuel Savings",
-        "impact_value": "-0.3% fuel/month",
-        "confidence": 78.0,
+        "title": "Shift Pump-Storage Load to IEX Off-Peak Window",
+        "description": "IEX prices drop to ₹2,400/MWh between 23:00–05:00 IST. Schedule Mettur/Papanasam pump-storage charging in this window to reduce procurement cost.",
+        "impact_metric": "Procurement Cost Savings",
+        "impact_value": "₹1.4 Crore/week",
+        "confidence": 94.0,
     },
     {
         "type": "efficiency",
         "priority": "high",
-        "title": "Enable Advanced Grid Balancing Mode",
-        "description": "ML model predicts 15% imbalance risk in next 4 hours. Activating advanced balancing across all plants can prevent frequency deviations.",
-        "impact_metric": "Stability Index",
-        "impact_value": "+12 points",
-        "confidence": 91.0,
+        "title": "Pre-empt Evening Peak — Stagger Industrial Load",
+        "description": "ML model forecasts 15,200 MW demand at 19:00 IST — near grid ceiling. Coordinate with HT industrial consumers for demand response (0.5–1 hour delay) to prevent frequency drop.",
+        "impact_metric": "Frequency Stability",
+        "impact_value": "Prevents ±0.3 Hz deviation",
+        "confidence": 88.0,
+    },
+    {
+        "type": "maintenance",
+        "priority": "medium",
+        "title": "Schedule Thermal Unit Maintenance in Monsoon Off-Peak",
+        "description": "Wind generation during SW monsoon (Jun–Sep) can absorb 6,000+ MW. Use this window to schedule planned outage of TTPS Unit 3 without affecting grid reliability.",
+        "impact_metric": "Availability Improvement",
+        "impact_value": "+6.2% annual PLF",
+        "confidence": 85.0,
+    },
+    {
+        "type": "dispatch",
+        "priority": "medium",
+        "title": "Optimize Kudankulam Nuclear Ramp-Down at Night",
+        "description": "Forecasted demand valley at 03:00 IST drops to 7,200 MW. Reduce Kudankulam output by 4% and compensate with stored hydro to maintain grid balance and reduce nuclear cycling.",
+        "impact_metric": "Fuel Savings",
+        "impact_value": "₹18 Lakh/month",
+        "confidence": 79.0,
+    },
+    {
+        "type": "efficiency",
+        "priority": "medium",
+        "title": "Enable Wind Farm MPPT Optimization — NE Monsoon",
+        "description": "NE monsoon wind patterns detected. Adjusting yaw alignment and pitch control on Muppandal wind cluster (500 MW) can recover 8–12% additional generation.",
+        "impact_metric": "Output Increase",
+        "impact_value": "+420 MWh/day",
+        "confidence": 83.0,
     },
 ]
 
 
-def generate_ai_suggestions(user_id: str, count: int = 6) -> List[Dict[str, Any]]:
-    """Generate AI-powered optimization suggestions"""
-    now = datetime.utcnow()
-    suggestions = []
+async def generate_ai_suggestions_groq(
+    user_id: str,
+    count: int = 6,
+    grid_context: Dict[str, Any] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Generate AI-powered optimization suggestions using Groq LLM.
+    Falls back to template suggestions if Groq is not configured.
+    """
+    from app.core.config import settings
 
-    templates = random.sample(
-        SUGGESTION_TEMPLATES, min(count, len(SUGGESTION_TEMPLATES))
-    )
+    now = datetime.utcnow()
+
+    if not settings.use_groq:
+        # Use India-specific templates when Groq not configured
+        return generate_template_suggestions(user_id, count)
+
+    try:
+        from openai import AsyncOpenAI
+        client = AsyncOpenAI(
+            api_key=settings.groq_api_key,
+            base_url="https://api.groq.com/openai/v1",
+        )
+
+        context_str = ""
+        if grid_context:
+            context_str = f"""
+Current Grid Context:
+- Total Load: {grid_context.get('total_load_mw', 'N/A')} MW
+- Frequency: {grid_context.get('frequency_hz', 'N/A')} Hz
+- Wind Generation: {grid_context.get('generation', {}).get('wind_mw', 'N/A')} MW
+- Solar Generation: {grid_context.get('generation', {}).get('solar_mw', 'N/A')} MW
+- Thermal Generation: {grid_context.get('generation', {}).get('thermal_mw', 'N/A')} MW
+- Grid Status: {grid_context.get('status', 'N/A')}
+"""
+
+        response = await client.chat.completions.create(
+            model=settings.groq_model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": "You are an AI power grid optimization engine for Tamil Nadu (TNEB) / Southern Regional Grid (SRLDC), India. Generate actionable, specific optimization suggestions in JSON format."
+                },
+                {
+                    "role": "user",
+                    "content": f"""Generate {count} optimization suggestions for the Tamil Nadu power grid.
+{context_str}
+Output a JSON array with exactly {count} objects. Each object must have:
+- type: one of 'dispatch', 'maintenance', 'cost', 'efficiency'
+- priority: one of 'high', 'medium', 'low'
+- title: short action title (max 60 chars)
+- description: detailed actionable description (2-3 sentences, India-specific, use INR, MW units)
+- impact_metric: what KPI is impacted
+- impact_value: quantified impact value (use ₹ and Indian units)
+- confidence: number 70-98
+
+Focus on: IEX pricing, monsoon wind patterns, solar ramp, thermal merit order, demand response, TNEB grid constraints."""
+                }
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.6,
+            max_tokens=2048,
+        )
+
+        import json
+        parsed = json.loads(response.choices[0].message.content or "{}")
+        raw_suggestions = parsed.get("suggestions", parsed.get("items", []))
+
+        if not raw_suggestions or not isinstance(raw_suggestions, list):
+            raise ValueError("Groq returned invalid format")
+
+        suggestions = []
+        for s in raw_suggestions[:count]:
+            suggestion = {
+                "id": str(uuid.uuid4()),
+                "user_id": user_id,
+                "type": s.get("type", "efficiency"),
+                "priority": s.get("priority", "medium"),
+                "title": s.get("title", "Optimization Opportunity"),
+                "description": s.get("description", ""),
+                "impact_metric": s.get("impact_metric"),
+                "impact_value": s.get("impact_value"),
+                "confidence": float(s.get("confidence", 80.0)),
+                "affected_plant_ids": [],
+                "status": "pending",
+                "metadata": {
+                    "generated_by": "groq_llm",
+                    "model": settings.groq_model,
+                    "analysis_timestamp": now.isoformat(),
+                    "grid_context": bool(grid_context),
+                },
+                "created_at": now.isoformat(),
+                "applied_at": None,
+                "dismissed_at": None,
+            }
+            suggestions.append(suggestion)
+
+        return suggestions
+
+    except Exception as e:
+        logger.warning(f"Groq suggestion generation failed: {e}. Using templates.")
+        return generate_template_suggestions(user_id, count)
+
+
+def generate_template_suggestions(user_id: str, count: int = 6) -> List[Dict[str, Any]]:
+    """Generate template-based suggestions (India/TNEB specific)"""
+    now = datetime.utcnow()
+    templates = random.sample(SUGGESTION_TEMPLATES, min(count, len(SUGGESTION_TEMPLATES)))
+    suggestions = []
 
     for template in templates:
         suggestion = {
             "id": str(uuid.uuid4()),
             "user_id": user_id,
             **template,
-            "affected_plant_ids": [],  # Would be populated based on actual analysis
+            "affected_plant_ids": [],
             "status": "pending",
             "metadata": {
-                "generated_by": "ai",
+                "generated_by": "template",
                 "model_version": "1.0.0",
                 "analysis_timestamp": now.isoformat(),
             },
@@ -192,6 +294,11 @@ def generate_ai_suggestions(user_id: str, count: int = 6) -> List[Dict[str, Any]
         suggestions.append(suggestion)
 
     return suggestions
+
+
+def generate_ai_suggestions(user_id: str, count: int = 6) -> List[Dict[str, Any]]:
+    """Synchronous wrapper — generates template suggestions (used in non-async context)"""
+    return generate_template_suggestions(user_id, count)
 
 
 # =========================================
@@ -319,8 +426,8 @@ async def get_optimization_summary(user_id: str = Depends(get_user_id)):
         applied_count=len(applied),
         dismissed_count=len(dismissed),
         high_priority_count=len(high_priority),
-        estimated_savings="CHF 45,200/month",  # Would be calculated from actual data
-        efficiency_gain="+7.3%",  # Would be calculated from actual data
+        estimated_savings="₹45 Lakh/month",
+        efficiency_gain="+7.3%",
     )
 
 
@@ -329,34 +436,36 @@ async def generate_suggestions(
     user_id: str = Depends(get_user_id),
     count: int = 6,
 ):
-    """Generate new AI-powered optimization suggestions"""
+    """Generate new AI-powered optimization suggestions using Groq LLM (or templates as fallback)"""
     supabase = get_supabase()
 
-    new_suggestions = generate_ai_suggestions(user_id, count)
+    # Fetch current grid context to feed to the AI
+    try:
+        from app.services.data_service import DataServiceSingleton
+        grid_context = DataServiceSingleton.get_grid_status()
+    except Exception:
+        grid_context = None
+
+    # Use Groq AI if configured, else use India-specific templates
+    new_suggestions = await generate_ai_suggestions_groq(user_id, count, grid_context)
 
     if supabase:
         try:
-            # Insert new suggestions
             result = (
                 supabase.table("optimization_suggestions")
                 .insert(new_suggestions)
                 .execute()
             )
-
             return {
                 "message": f"Generated {len(result.data)} new suggestions",
                 "suggestions": [SuggestionResponse(**s) for s in result.data],
             }
-
         except Exception as e:
             logger.error(f"Supabase error: {e}")
             raise HTTPException(status_code=500, detail="Database error")
-
     else:
-        # Store in mock database
         for s in new_suggestions:
             MockDatabase._suggestions[s["id"]] = s
-
         return {
             "message": f"Generated {len(new_suggestions)} new suggestions",
             "suggestions": [SuggestionResponse(**s) for s in new_suggestions],

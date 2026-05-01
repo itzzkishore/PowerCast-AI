@@ -270,23 +270,37 @@ class MLInferenceService:
             1.0 if local_dt.hour in self.peak_hours else 0.0,  # is_peak_hour (region-specific!)
         ])
 
-        # Dynamic Weather defaults based on hour and season (temperature, humidity, cloud_cover, wind_speed, temp_x_humidity)
+        # Deterministic weather features seeded by the timestamp.
+        # This ensures identical inputs always produce identical forecasts.
         import math
-        import random
-        
-        # Base temperature varies by month (Jul/Aug warmest if northern hemisphere, simple offset)
-        base_temp = 20.0 + 10.0 * math.sin(np.pi * (month - 4) / 6.0)
-        # Daily cycle peaks around 14:00
-        daily_temp_swing = 5.0 * math.sin(np.pi * (hour - 8) / 12.0)
-        temp = base_temp + daily_temp_swing
-        
-        # Humidity tends to be inverse to temperature
-        humidity = max(30.0, min(95.0, 80.0 - daily_temp_swing * 3 + random.uniform(-5, 5)))
-        
-        # Others
-        cloud_cover = random.uniform(20.0, 60.0)
-        wind_speed = random.uniform(2.0, 8.0)
-        
+        seed_val = int(local_dt.timestamp()) % 1_000_000
+        rng = np.random.default_rng(seed=seed_val)
+
+        # Tamil Nadu / Southern India temperature profile:
+        # Hottest March–May (34–36°C), coolest Dec–Jan (24–26°C)
+        month_base_temp = {
+            1: 25, 2: 27, 3: 31, 4: 34, 5: 36,
+            6: 33, 7: 32, 8: 32, 9: 31, 10: 30,
+            11: 28, 12: 25
+        }.get(month, 30)
+
+        # Daily temperature cycle — peaks at 2–3 PM (hour 14–15)
+        daily_temp_swing = 5.0 * math.sin(math.pi * max(0, hour - 5) / 13.0)
+        temp = month_base_temp + daily_temp_swing + float(rng.uniform(-1.0, 1.0))
+
+        # High humidity in TN — inversely related to temperature swing
+        monsoon = 6 <= month <= 9 or 10 <= month <= 11
+        base_humidity = 78.0 if monsoon else 60.0
+        humidity = float(np.clip(base_humidity - daily_temp_swing * 2 + rng.uniform(-5, 5), 35, 97))
+
+        # Cloud cover — higher during monsoon
+        base_cloud = 65.0 if monsoon else 30.0
+        cloud_cover = float(np.clip(rng.normal(base_cloud, 12), 0, 100))
+
+        # Wind speed — Tamil Nadu high wind during SW monsoon
+        wind_base = 7.0 if monsoon else 4.0
+        wind_speed = float(np.clip(rng.normal(wind_base, 2.0), 0, 18))
+
         features.extend([
             round(temp, 1), 
             round(humidity, 1), 
