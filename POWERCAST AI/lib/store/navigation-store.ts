@@ -2,7 +2,7 @@
 
 import { create } from "zustand"
 
-export type TabId = "dashboard" | "forecasts" | "optimize"
+export type TabId = "command-center" | "dashboard" | "forecasts" | "optimize"
 
 interface NavigationStore {
   activeTab: TabId
@@ -10,6 +10,6 @@ interface NavigationStore {
 }
 
 export const useNavigationStore = create<NavigationStore>((set) => ({
-  activeTab: "dashboard",
+  activeTab: "command-center",
   setActiveTab: (tab) => set({ activeTab: tab }),
 }))

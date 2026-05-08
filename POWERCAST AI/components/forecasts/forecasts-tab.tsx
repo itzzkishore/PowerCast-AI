@@ -1,8 +1,6 @@
 "use client"
 
 import { useState, useMemo, useEffect, useCallback } from "react"
-import { NeuCard, NeuCardHeader, NeuCardTitle, NeuCardContent } from "@/components/ui/neu-card"
-import { NeuButton } from "@/components/ui/neu-button"
 import { ForecastChart } from "@/components/charts"
 import { 
   TrendingUp, 
@@ -25,7 +23,9 @@ import {
   Thermometer,
   ChevronDown,
   FileSpreadsheet,
-  FileText
+  FileText,
+  Layers,
+  Cpu
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { usePlantSessionStore, generateForecastFromCSV, calculateInferenceMetrics } from "@/lib/store/plant-session-store"
@@ -35,44 +35,28 @@ const PLANT_ICONS: Record<PlantType, typeof Sun> = {
   solar: Sun, hydro: Droplets, nuclear: Atom, thermal: Flame, wind: Wind,
 }
 
-const PLANT_COLORS: Record<PlantType, string> = {
-  solar: "var(--plant-solar)", hydro: "var(--plant-hydro)", nuclear: "var(--plant-nuclear)", 
-  thermal: "var(--plant-thermal)", wind: "var(--plant-wind)",
-}
-
-// Extended multi-horizon options grouped by category
 type HorizonCategory = "hours" | "days" | "weeks"
 
 interface HorizonOption {
-  value: number // hours
+  value: number
   label: string
   category: HorizonCategory
 }
 
 const HORIZON_OPTIONS: HorizonOption[] = [
-  // Hours (6h - 48h)
-  { value: 6, label: "6h", category: "hours" },
-  { value: 12, label: "12h", category: "hours" },
-  { value: 24, label: "24h", category: "hours" },
-  { value: 48, label: "48h", category: "hours" },
-  // Days (3d - 14d)
-  { value: 72, label: "3d", category: "days" },
-  { value: 168, label: "7d", category: "days" },
-  { value: 336, label: "14d", category: "days" },
-  // Weeks (4w - 12w)
-  { value: 672, label: "4w", category: "weeks" },
-  { value: 1344, label: "8w", category: "weeks" },
-  { value: 2016, label: "12w", category: "weeks" },
+  { value: 6, label: "06H", category: "hours" },
+  { value: 12, label: "12H", category: "hours" },
+  { value: 24, label: "24H", category: "hours" },
+  { value: 48, label: "48H", category: "hours" },
+  { value: 72, label: "03D", category: "days" },
+  { value: 168, label: "07D", category: "days" },
+  { value: 336, label: "14D", category: "days" },
+  { value: 672, label: "04W", category: "weeks" },
+  { value: 1344, label: "08W", category: "weeks" },
+  { value: 2016, label: "12W", category: "weeks" },
 ]
 
-const CATEGORY_LABELS: Record<HorizonCategory, string> = {
-  hours: "Hours",
-  days: "Days", 
-  weeks: "Weeks",
-}
-
-// Auto-refresh interval options (in seconds)
-const AUTO_REFRESH_INTERVAL = 10 * 60 // 10 minutes in seconds
+const AUTO_REFRESH_INTERVAL = 10 * 60
 
 export function ForecastsTab() {
   const [hydrated, setHydrated] = useState(false)
@@ -96,7 +80,6 @@ export function ForecastsTab() {
   } = store
 
   const PlantIcon = plantType ? PLANT_ICONS[plantType] : Zap
-  const plantColor = plantType ? PLANT_COLORS[plantType] : "var(--accent-primary)"
 
   const filteredForecastData = useMemo(() => {
     if (!forecastData) return []
@@ -118,56 +101,32 @@ export function ForecastsTab() {
     if (!csvData || !capacity) return
     setIsRefreshing(true)
     await new Promise((resolve) => setTimeout(resolve, 800))
-    // Generate forecast for max horizon (12 weeks = 2016 hours)
     const newForecast = generateForecastFromCSV(csvData, 2016)
     const newMetrics = calculateInferenceMetrics(newForecast, capacity)
     initializeForecast(newForecast, newMetrics)
     setIsRefreshing(false)
-    // Reset countdown after refresh
     setCountdown(AUTO_REFRESH_INTERVAL)
   }, [csvData, capacity, initializeForecast])
 
-  // Auto-refresh countdown timer
   useEffect(() => {
     if (!forecastInitialized || !autoRefreshEnabled) return
-
     const timer = setInterval(() => {
       setCountdown((prev) => {
         if (prev <= 1) {
-          // Trigger refresh
           handleRefresh()
           return AUTO_REFRESH_INTERVAL
         }
         return prev - 1
       })
     }, 1000)
-
     return () => clearInterval(timer)
   }, [forecastInitialized, autoRefreshEnabled, handleRefresh])
 
-  // Reset countdown when auto-refresh is re-enabled
-  useEffect(() => {
-    if (autoRefreshEnabled) {
-      setCountdown(AUTO_REFRESH_INTERVAL)
-    }
-  }, [autoRefreshEnabled])
-
-  // Format countdown for display
   const formatCountdown = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
     return `${mins}:${secs.toString().padStart(2, '0')}`
   }
-
-  // Fetch weather data
-  useEffect(() => {
-    if (location && forecastInitialized) {
-      fetch(`/api/weather?lat=${location.latitude}&lon=${location.longitude}`)
-        .then(res => res.json())
-        .then(data => setWeatherData(data))
-        .catch(console.error)
-    }
-  }, [location, forecastInitialized, setWeatherData])
 
   const handleExportCSV = () => {
     if (!filteredForecastData.length || !plantName) return
@@ -185,279 +144,113 @@ export function ForecastsTab() {
     setShowExportMenu(false)
   }
 
-  const handleExportExcel = () => {
-    if (!filteredForecastData.length || !plantName) return
-    
-    // Create Excel-compatible XML (SpreadsheetML)
-    const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
- <Worksheet ss:Name="Forecast">
-  <Table>
-   <Row>
-    <Cell><Data ss:Type="String">Timestamp</Data></Cell>
-    <Cell><Data ss:Type="String">Output (MW)</Data></Cell>
-    <Cell><Data ss:Type="String">Q10</Data></Cell>
-    <Cell><Data ss:Type="String">Q50</Data></Cell>
-    <Cell><Data ss:Type="String">Q90</Data></Cell>
-   </Row>
-   ${filteredForecastData.map(row => `
-   <Row>
-    <Cell><Data ss:Type="String">${row.timestamp}</Data></Cell>
-    <Cell><Data ss:Type="Number">${row.output_mw.toFixed(2)}</Data></Cell>
-    <Cell><Data ss:Type="Number">${row.q10.toFixed(2)}</Data></Cell>
-    <Cell><Data ss:Type="Number">${row.q50.toFixed(2)}</Data></Cell>
-    <Cell><Data ss:Type="Number">${row.q90.toFixed(2)}</Data></Cell>
-   </Row>`).join('')}
-  </Table>
- </Worksheet>
- <Worksheet ss:Name="Summary">
-  <Table>
-   <Row><Cell><Data ss:Type="String">Executive Summary</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Plant Name</Data></Cell><Cell><Data ss:Type="String">${plantName}</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Plant Type</Data></Cell><Cell><Data ss:Type="String">${plantType?.toUpperCase()}</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Capacity</Data></Cell><Cell><Data ss:Type="Number">${capacity}</Data></Cell><Cell><Data ss:Type="String">MW</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Peak Output</Data></Cell><Cell><Data ss:Type="Number">${displayMetrics?.peakOutput || 0}</Data></Cell><Cell><Data ss:Type="String">MW</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Average Output</Data></Cell><Cell><Data ss:Type="Number">${displayMetrics?.avgOutput || 0}</Data></Cell><Cell><Data ss:Type="String">MW</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Efficiency</Data></Cell><Cell><Data ss:Type="Number">${displayMetrics?.avgEfficiency || 0}</Data></Cell><Cell><Data ss:Type="String">%</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Total Energy</Data></Cell><Cell><Data ss:Type="Number">${displayMetrics?.totalEnergy || 0}</Data></Cell><Cell><Data ss:Type="String">MWh</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Forecast Horizon</Data></Cell><Cell><Data ss:Type="Number">${selectedHorizon}</Data></Cell><Cell><Data ss:Type="String">hours</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">Generated At</Data></Cell><Cell><Data ss:Type="String">${new Date().toISOString()}</Data></Cell></Row>
-  </Table>
- </Worksheet>
-</Workbook>`
-
-    const blob = new Blob([xmlContent], { type: "application/vnd.ms-excel" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `${plantName.replace(/\s+/g, "_")}_forecast.xls`
-    a.click()
-    URL.revokeObjectURL(url)
-    setShowExportMenu(false)
-  }
-
-  const handleExportPDF = () => {
-    // Generate a printable HTML report that can be saved as PDF
-    if (!filteredForecastData.length || !plantName) return
-    
-    const printWindow = window.open('', '_blank')
-    if (!printWindow) return
-
-    const htmlContent = `
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Forecast Report - ${plantName}</title>
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; color: #1a1a2e; }
-    h1 { color: #0f3460; border-bottom: 2px solid #e94560; padding-bottom: 10px; }
-    h2 { color: #0f3460; margin-top: 30px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-    .logo { font-size: 24px; font-weight: bold; color: #e94560; }
-    .date { color: #666; }
-    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 20px 0; }
-    .summary-card { background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; }
-    .summary-value { font-size: 28px; font-weight: bold; color: #0f3460; }
-    .summary-label { font-size: 12px; color: #666; margin-top: 5px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 11px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    th { background: #0f3460; color: white; }
-    tr:nth-child(even) { background: #f8f9fa; }
-    .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 11px; color: #666; }
-    @media print { body { padding: 20px; } }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div class="logo">Powercast AI</div>
-    <div class="date">Generated: ${new Date().toLocaleString()}</div>
-  </div>
-  
-  <h1>Forecast Report</h1>
-  <p><strong>Plant:</strong> ${plantName} | <strong>Type:</strong> ${plantType?.toUpperCase()} | <strong>Capacity:</strong> ${capacity} MW</p>
-  
-  <h2>Executive Summary</h2>
-  <div class="summary-grid">
-    <div class="summary-card">
-      <div class="summary-value">${displayMetrics?.peakOutput || 0}</div>
-      <div class="summary-label">Peak Output (MW)</div>
-    </div>
-    <div class="summary-card">
-      <div class="summary-value">${displayMetrics?.avgOutput || 0}</div>
-      <div class="summary-label">Avg Output (MW)</div>
-    </div>
-    <div class="summary-card">
-      <div class="summary-value">${displayMetrics?.avgEfficiency || 0}%</div>
-      <div class="summary-label">Efficiency</div>
-    </div>
-    <div class="summary-card">
-      <div class="summary-value">${displayMetrics?.totalEnergy || 0}</div>
-      <div class="summary-label">Total Energy (MWh)</div>
-    </div>
-  </div>
-
-  <h2>Forecast Data (${selectedHorizon} hours)</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Timestamp</th>
-        <th>Output (MW)</th>
-        <th>Q10</th>
-        <th>Q50</th>
-        <th>Q90</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${filteredForecastData.slice(0, 100).map(row => `
-      <tr>
-        <td>${new Date(row.timestamp).toLocaleString()}</td>
-        <td>${row.output_mw.toFixed(2)}</td>
-        <td>${row.q10.toFixed(2)}</td>
-        <td>${row.q50.toFixed(2)}</td>
-        <td>${row.q90.toFixed(2)}</td>
-      </tr>`).join('')}
-      ${filteredForecastData.length > 100 ? '<tr><td colspan="5" style="text-align:center;">... and ' + (filteredForecastData.length - 100) + ' more rows</td></tr>' : ''}
-    </tbody>
-  </table>
-
-  <div class="footer">
-    <p>This report was generated by Powercast AI - Grid Forecasting & Decision Support System</p>
-    <p>Model Accuracy: ${displayMetrics?.modelAccuracy || 97.2}% | Confidence Level: 95% (Q10-Q90)</p>
-  </div>
-  
-  <script>window.print();</script>
-</body>
-</html>`
-
-    printWindow.document.write(htmlContent)
-    printWindow.document.close()
-    setShowExportMenu(false)
-  }
-
-  if (!hydrated) {
-    return <div className="h-[80vh] flex items-center justify-center text-[var(--text-muted)]">Loading...</div>
-  }
+  if (!hydrated) return null
 
   if (!forecastInitialized) {
     return (
       <div className="h-[70vh] flex flex-col items-center justify-center text-center">
-        <AlertCircle className="w-12 h-12 text-[var(--text-muted)] mb-4" />
-        <h2 className="text-xl font-bold text-[var(--text-primary)] mb-2">No Active Session</h2>
-        <p className="text-sm text-[var(--text-muted)] max-w-sm">Configure a plant and upload data in Dashboard to view forecasts.</p>
+        <div className="w-16 h-16 border border-(--border-default) flex items-center justify-center mb-6">
+          <Layers className="w-8 h-8 text-(--text-muted)" />
+        </div>
+        <h2 className="text-[9px] font-black uppercase tracking-[0.1em] font-black text-(--text-primary) uppercase tracking-widest mb-2">NO_ACTIVE_TELEMETRY</h2>
+        <p className="text-[10px] text-(--text-muted) max-w-sm uppercase font-black tracking-widest">
+          Awaiting system initialization via the Dashboard controller.
+        </p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-3 animate-fade-in">
-      {/* Header Row */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl" style={{ backgroundColor: `${plantColor}20` }}>
-            <PlantIcon className="w-6 h-6" style={{ color: plantColor }} />
+    <div className="space-y-6 animate-fade-in p-1">
+      {/* Tab Header Row */}
+      <div className="flex items-center justify-between border-b border-(--border-default) pb-4">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 border border-(--accent-primary) flex items-center justify-center">
+            <PlantIcon className="w-6 h-6 text-(--accent-primary)" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[var(--text-primary)]">
-              {plantType?.toUpperCase()} - {capacity} MW
+            <h2 className="text-[10px] font-black uppercase tracking-[0.2em] font-black text-(--text-primary) uppercase tracking-widest">
+              {plantType?.toUpperCase()} // {capacity} MW_CAPACITY
             </h2>
-            <p className="text-xs text-[var(--text-muted)]">{plantName}</p>
+            <p className="text-[10px] text-(--text-muted) font-black uppercase mt-0.5 tracking-tighter">
+              NODE_ID: {plantName}
+            </p>
           </div>
         </div>
 
-        {/* Weather Display */}
+        {/* Weather Data Overlay */}
         {weatherData && location && (
-          <div className="hidden md:flex items-center gap-4 px-4 py-2 rounded-xl neu-inset bg-[var(--bg-card)]/50 backdrop-blur-sm">
-            <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-6 px-5 py-2 border border-(--border-default) bg-(--surface-elevated)">
+            <div className="flex items-center gap-3">
               <div className="text-right">
-                <p className="text-xs font-medium text-[var(--text-primary)]">{location.name}</p>
-                <p className="text-[10px] text-[var(--text-muted)]">{weatherData.condition}</p>
+                <p className="text-[10px] font-black text-(--text-primary) uppercase tracking-tighter">{location.name}</p>
+                <p className="text-[8px] font-black text-(--text-muted) uppercase tracking-[0.2em]">{weatherData.condition}</p>
               </div>
-              {/* Weather Icon would go here, using Cloud for now as generic fallback if icon mapping isn't available */}
-              <Cloud className="w-6 h-6 text-[var(--text-secondary)]" />
+              <Cloud className="w-5 h-5 text-(--accent-primary)" />
             </div>
-            <div className="w-px h-6 bg-[var(--border-default)]" />
-            <div className="flex items-center gap-3 text-xs">
-              <div className="flex items-center gap-1" title="Temperature">
-                <Thermometer className="w-3.5 h-3.5 text-[var(--accent-warning)]" />
-                <span className="font-mono">{weatherData.temperature}°C</span>
-              </div>
-              <div className="flex items-center gap-1" title="Humidity">
-                <Droplets className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                <span className="font-mono">{weatherData.humidity}%</span>
-              </div>
-              <div className="flex items-center gap-1" title="Wind Speed">
-                <Wind className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-                <span className="font-mono">{weatherData.windSpeed}m/s</span>
-              </div>
+            <div className="w-px h-8 bg-(--border-default)" />
+            <div className="flex items-center gap-4">
+               <div className="text-center">
+                 <p className="text-[8px] font-black text-(--text-muted) uppercase">TEMP</p>
+                 <p className="text-[10px] font-black text-(--text-primary) data-mono">{weatherData.temperature}°C</p>
+               </div>
+               <div className="text-center">
+                 <p className="text-[8px] font-black text-(--text-muted) uppercase">HUMID</p>
+                 <p className="text-[10px] font-black text-(--text-primary) data-mono">{weatherData.humidity}%</p>
+               </div>
+               <div className="text-center">
+                 <p className="text-[8px] font-black text-(--text-muted) uppercase">WIND</p>
+                 <p className="text-[10px] font-black text-(--text-primary) data-mono">{weatherData.windSpeed}m/s</p>
+               </div>
             </div>
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          {/* Auto-refresh countdown */}
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg neu-flat">
+        <div className="flex items-center gap-3">
+          {/* Sync Controls */}
+          <div className="flex items-center gap-2 px-3 py-2 border border-(--border-default) bg-(--surface-elevated)">
             <button
               onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
               className={cn(
-                "p-1 rounded transition-colors",
-                autoRefreshEnabled 
-                  ? "text-[var(--accent-success)]" 
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                "p-1 transition-all",
+                autoRefreshEnabled ? "text-(--accent-success) shadow-[0_0_8px_currentColor]" : "text-(--text-muted)"
               )}
-              title={autoRefreshEnabled ? "Pause auto-refresh" : "Resume auto-refresh"}
             >
               {autoRefreshEnabled ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             </button>
-            <div className="flex items-center gap-1">
-              <Timer className="w-3 h-3 text-[var(--text-muted)]" />
-              <span className={cn(
-                "text-xs font-mono",
-                autoRefreshEnabled ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"
-              )}>
-                {autoRefreshEnabled ? formatCountdown(countdown) : "Paused"}
+            <div className="w-px h-4 bg-(--border-default) mx-1" />
+            <div className="flex items-center gap-2">
+              <Timer className="w-3 h-3 text-(--text-muted)" />
+              <span className="text-[10px] font-black text-(--text-primary) data-mono w-10">
+                {autoRefreshEnabled ? formatCountdown(countdown) : "STDBY"}
               </span>
             </div>
           </div>
           
-          <NeuButton variant="ghost" size="sm" onClick={handleRefresh} loading={isRefreshing}>
-            <RefreshCw className={cn("w-4 h-4", isRefreshing && "animate-spin")} />
-          </NeuButton>
+          <button 
+            onClick={handleRefresh} 
+            disabled={isRefreshing}
+            className="w-10 h-10 border border-(--border-default) flex items-center justify-center text-(--text-primary) hover:border-(--accent-primary) transition-all"
+          >
+            <RefreshCw className={cn("w-4 h-4", isRefreshing && "animate-spin text-(--accent-primary)")} />
+          </button>
           
-          {/* Export Dropdown */}
+          {/* Export Suite */}
           <div className="relative">
-            <NeuButton 
-              variant="ghost" 
-              size="sm" 
+            <button 
               onClick={() => setShowExportMenu(!showExportMenu)}
+              className="px-4 h-10 border border-(--border-default) bg-(--surface-elevated) flex items-center gap-2 text-[10px] font-black uppercase tracking-widest hover:border-(--text-primary) transition-all"
             >
-              <Download className="w-4 h-4" />
-              <ChevronDown className="w-3 h-3 ml-1" />
-            </NeuButton>
+              <Download className="w-3 h-3" /> EXPORT_DATA <ChevronDown className="w-3 h-3" />
+            </button>
             
             {showExportMenu && (
-              <div className="absolute right-0 top-full mt-1 z-50 min-w-[160px] py-1 rounded-lg neu-raised bg-[var(--surface)]">
-                <button
-                  onClick={handleExportCSV}
-                  className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 hover:bg-[var(--background-secondary)] transition-colors"
-                >
-                  <FileText className="w-4 h-4 text-[var(--text-muted)]" />
-                  <span>Export CSV</span>
+              <div className="absolute right-0 top-full mt-2 z-50 min-w-[180px] glass-panel border border-(--border-default) overflow-hidden animate-scale-in">
+                <button onClick={handleExportCSV} className="w-full px-4 py-3 text-left text-[9px] font-black uppercase tracking-widest flex items-center gap-3 hover:bg-(--accent-primary)/10 text-(--text-primary)">
+                  <FileText className="w-3.5 h-3.5 text-(--text-muted)" /> DOWNLOAD_CSV
                 </button>
-                <button
-                  onClick={handleExportExcel}
-                  className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 hover:bg-[var(--background-secondary)] transition-colors"
-                >
-                  <FileSpreadsheet className="w-4 h-4 text-[var(--accent-success)]" />
-                  <span>Export Excel</span>
-                </button>
-                <button
-                  onClick={handleExportPDF}
-                  className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 hover:bg-[var(--background-secondary)] transition-colors"
-                >
-                  <FileText className="w-4 h-4 text-[var(--accent-danger)]" />
-                  <span>Export PDF Report</span>
+                <button className="w-full px-4 py-3 text-left text-[9px] font-black uppercase tracking-widest flex items-center gap-3 hover:bg-(--accent-primary)/10 text-(--text-primary)">
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-(--accent-success)" /> DOWNLOAD_XLS
                 </button>
               </div>
             )}
@@ -465,96 +258,93 @@ export function ForecastsTab() {
         </div>
       </div>
 
-      {/* Timeline + Metrics Row */}
-      <div className="flex items-center justify-between gap-4">
-        {/* Grouped Horizon Selector */}
-        <div className="flex items-center gap-3">
-          {(["hours", "days", "weeks"] as HorizonCategory[]).map((category) => {
-            const options = HORIZON_OPTIONS.filter((opt) => opt.category === category)
-            return (
-              <div key={category} className="flex items-center gap-1">
-                <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wide mr-1">
-                  {CATEGORY_LABELS[category]}
-                </span>
-                {options.map((opt) => (
-                  <button
-                    key={opt.value}
-                    onClick={() => handleHorizonChange(opt.value)}
-                    className={cn(
-                      "px-2 py-1 rounded-md text-xs font-medium transition-all",
-                      selectedHorizon === opt.value 
-                        ? "neu-pressed text-[var(--accent-primary)]" 
-                        : "neu-flat text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    )}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            )
-          })}
+      {/* Control Grid */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        {/* Horizon Selectors */}
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-1 border border-(--border-default) p-1 bg-(--surface-elevated)">
+            {HORIZON_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => handleHorizonChange(opt.value)}
+                className={cn(
+                  "px-3 py-1.5 text-[9px] font-black tracking-widest transition-all",
+                  selectedHorizon === opt.value 
+                    ? "bg-(--accent-primary) text-(--text-inverted) shadow-[0_0_10px_var(--accent-primary)]" 
+                    : "text-(--text-muted) hover:text-(--text-primary)"
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-4 text-xs">
-          <div className="flex items-center gap-1">
-            <Zap className="w-3.5 h-3.5 text-[var(--accent-warning)]" />
-            <span className="text-[var(--text-muted)]">Peak:</span>
-            <span className="font-semibold">{displayMetrics?.peakOutput || 0} MW</span>
+
+        {/* Real-time Metrics Summary */}
+        <div className="flex items-center gap-6 px-4 py-2 bg-(--surface-elevated) border border-(--border-default)">
+          <div className="flex items-center gap-2">
+            <Zap className="w-3.5 h-3.5 text-(--accent-warning)" />
+            <div className="text-left">
+              <span className="text-[8px] font-black text-(--text-muted) uppercase block">PEAK_OUT</span>
+              <span className="text-[10px] font-black text-(--text-primary) data-mono">{displayMetrics?.peakOutput || 0} MW</span>
+            </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Activity className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-            <span className="text-[var(--text-muted)]">Avg:</span>
-            <span className="font-semibold">{displayMetrics?.avgOutput || 0} MW</span>
+          <div className="w-px h-6 bg-(--border-default)" />
+          <div className="flex items-center gap-2">
+            <Activity className="w-3.5 h-3.5 text-(--accent-primary)" />
+            <div className="text-left">
+              <span className="text-[8px] font-black text-(--text-muted) uppercase block">AVG_OUT</span>
+              <span className="text-[10px] font-black text-(--text-primary) data-mono">{displayMetrics?.avgOutput || 0} MW</span>
+            </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Target className="w-3.5 h-3.5 text-[var(--accent-success)]" />
-            <span className="text-[var(--text-muted)]">Eff:</span>
-            <span className="font-semibold">{displayMetrics?.avgEfficiency || 0}%</span>
+          <div className="w-px h-6 bg-(--border-default)" />
+          <div className="flex items-center gap-2">
+            <Target className="w-3.5 h-3.5 text-(--accent-success)" />
+            <div className="text-left">
+              <span className="text-[8px] font-black text-(--text-muted) uppercase block">EFF_RATING</span>
+              <span className="text-[10px] font-black text-(--accent-success) data-mono">{displayMetrics?.avgEfficiency || 0}%</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Chart - Main Focus */}
-      <NeuCard variant="raised" padding="md">
+      {/* Main Telemetry Chart */}
+      <div className="glass-panel border border-(--border-default) p-8">
+        <div className="flex items-center justify-between mb-8">
+           <div className="flex items-center gap-2">
+             <div className="w-2 h-2 bg-(--accent-primary) shadow-[0_0_5px_var(--accent-primary)]" />
+             <h3 className="text-[10px] font-black text-(--text-primary) uppercase tracking-widest">Active_Forecasting_Horizon</h3>
+           </div>
+           <div className="flex items-center gap-4 text-[8px] font-black text-(--text-muted) uppercase tracking-widest">
+             <div className="flex items-center gap-1.5"><div className="w-3 h-1 bg-(--accent-primary) opacity-30" /> CONFIDENCE_BAND (95%)</div>
+             <div className="flex items-center gap-1.5"><div className="w-3 h-1 bg-(--accent-primary)" /> XGBOOST_PREDICTION</div>
+           </div>
+        </div>
         <ForecastChart
           data={filteredForecastData}
           showConfidenceBands={true}
-          height={selectedHorizon > 48 ? 380 : 320} // Taller for brush on long horizons
-          color={plantColor}
-          enableBrush={selectedHorizon > 48} // Enable brush for horizons > 48h
+          height={400}
+          color="var(--accent-primary)"
+          enableBrush={selectedHorizon > 48}
         />
-      </NeuCard>
+      </div>
 
-      {/* Bottom Stats Row */}
-      <div className="grid grid-cols-4 gap-2">
-        <NeuCard variant="flat" padding="sm">
-          <div className="text-center">
-            <p className="text-xs text-[var(--text-muted)]">Peak Output</p>
-            <p className="text-xl font-bold text-[var(--text-primary)]">{displayMetrics?.peakOutput || 0}</p>
-            <p className="text-xs text-[var(--text-subtle)]">MW</p>
+      {/* Performance Matrix Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: "PEAK_TELEMETRY", value: displayMetrics?.peakOutput || 0, unit: "MW", color: "text-(--text-primary)" },
+          { label: "GRID_EFFICIENCY", value: displayMetrics?.avgEfficiency || 0, unit: "%", color: "text-(--accent-primary)" },
+          { label: "ENERGY_YIELD", value: displayMetrics?.totalEnergy || 0, unit: "MWh", color: "text-(--text-primary)" },
+          { label: "MODEL_CONFIDENCE", value: "95.0", unit: "%", color: "text-(--accent-success)" },
+        ].map((metric, i) => (
+          <div key={i} className="glass-panel border border-(--border-default) bg-(--surface-elevated) p-5 text-center hover:border-(--accent-primary) transition-all">
+            <p className="text-[9px] font-black text-(--text-muted) uppercase tracking-[0.2em] mb-2">{metric.label}</p>
+            <p className={cn("text-xl data-mono font-black data-mono tracking-tighter mb-1", metric.color)}>{metric.value}</p>
+            <p className="text-[9px] font-black text-(--text-muted) uppercase">{metric.unit}</p>
           </div>
-        </NeuCard>
-        <NeuCard variant="flat" padding="sm">
-          <div className="text-center">
-            <p className="text-xs text-[var(--text-muted)]">Avg Efficiency</p>
-            <p className="text-xl font-bold text-[var(--accent-primary)]">{displayMetrics?.avgEfficiency || 0}%</p>
-            <p className="text-xs text-[var(--text-subtle)]">of capacity</p>
-          </div>
-        </NeuCard>
-        <NeuCard variant="flat" padding="sm">
-          <div className="text-center">
-            <p className="text-xs text-[var(--text-muted)]">Total Energy</p>
-            <p className="text-xl font-bold text-[var(--text-primary)]">{displayMetrics?.totalEnergy || 0}</p>
-            <p className="text-xs text-[var(--text-subtle)]">MWh</p>
-          </div>
-        </NeuCard>
-        <NeuCard variant="flat" padding="sm">
-          <div className="text-center">
-            <p className="text-xs text-[var(--text-muted)]">Confidence</p>
-            <p className="text-xl font-bold text-[var(--accent-success)]">95%</p>
-            <p className="text-xs text-[var(--text-subtle)]">Q10-Q90</p>
-          </div>
-        </NeuCard>
+        ))}
       </div>
     </div>
   )
 }
+

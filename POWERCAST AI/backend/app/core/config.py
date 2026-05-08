@@ -4,8 +4,10 @@ Environment-based configuration with fallbacks for development
 """
 
 from pydantic_settings import BaseSettings
+from pydantic import field_validator
 from typing import List, Optional
 from functools import lru_cache
+import logging
 
 
 class Settings(BaseSettings):
@@ -109,6 +111,29 @@ class Settings(BaseSettings):
     # =========================================
     database_url: str = ""  # Fallback if not using Supabase
     redis_url: str = ""  # For caching (optional)
+
+    @field_validator('environment')
+    @classmethod
+    def validate_environment(cls, v: str) -> str:
+        """Validate environment setting"""
+        valid_environments = ['development', 'staging', 'production']
+        if v.lower() not in valid_environments:
+            raise ValueError(f"environment must be one of: {valid_environments}")
+        return v.lower()
+
+    def validate_required_for_production(self) -> List[str]:
+        """Validate required environment variables for production"""
+        errors = []
+        if self.environment == 'production':
+            if not self.supabase_url:
+                errors.append("SUPABASE_URL is required in production")
+            if not self.supabase_anon_key:
+                errors.append("SUPABASE_ANON_KEY is required in production")
+            if not self.supabase_service_role_key:
+                errors.append("SUPABASE_SERVICE_ROLE_KEY is required in production")
+            if not self.groq_api_key:
+                errors.append("GROQ_API_KEY is recommended for AI features in production")
+        return errors
 
     class Config:
         env_file = ".env"

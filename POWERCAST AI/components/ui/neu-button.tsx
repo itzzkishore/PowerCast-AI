@@ -4,7 +4,7 @@ import { forwardRef } from "react"
 import { cn } from "@/lib/utils"
 import { Loader2 } from "lucide-react"
 
-export type NeuButtonVariant = "primary" | "secondary" | "ghost" | "danger"
+export type NeuButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "terminal"
 export type NeuButtonSize = "sm" | "md" | "lg" | "icon"
 
 interface NeuButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,35 +14,40 @@ interface NeuButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const sizeClasses: Record<NeuButtonSize, string> = {
-  sm: "px-3 py-1.5 text-sm rounded-lg",
-  md: "px-4 py-2.5 text-sm rounded-xl",
-  lg: "px-6 py-3 text-base rounded-xl",
-  icon: "p-2.5 rounded-xl",
+  sm: "px-3 py-1.5 text-[9px] uppercase tracking-widest",
+  md: "px-4 py-2 text-[10px] uppercase tracking-[0.2em]",
+  lg: "px-8 py-4 text-[11px] uppercase tracking-[0.3em]",
+  icon: "p-3",
 }
 
 const variantClasses: Record<NeuButtonVariant, string> = {
   primary: `
-    bg-[var(--accent-primary)] text-[var(--text-inverted)]
-    hover:bg-[var(--accent-primary-hover)]
-    shadow-[4px_4px_8px_var(--shadow-dark),-4px_-4px_8px_var(--shadow-light)]
-    active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2),inset_-2px_-2px_4px_rgba(255,255,255,0.1)]
+    bg-(--accent-primary) text-(--background)
+    border border-(--accent-primary)
+    shadow-[0_0_15px_var(--accent-primary)]/20
+    hover:shadow-[0_0_25px_var(--accent-primary)]/40
   `,
   secondary: `
-    neu-flat text-[var(--text-primary)]
-    hover:scale-[1.02]
-    active:neu-pressed
+    bg-transparent text-(--text-primary)
+    border border-(--border-default)
+    hover:border-(--accent-primary) hover:text-(--accent-primary)
+    hover:shadow-[inset_0_0_15px_var(--accent-primary)]/10
   `,
   ghost: `
-    bg-transparent text-[var(--text-secondary)]
-    hover:bg-[var(--background-secondary)] hover:text-[var(--text-primary)]
-    rounded-lg
+    bg-transparent text-(--text-muted)
+    border border-transparent
+    hover:text-(--text-primary) hover:border-(--border-default)
   `,
   danger: `
-    bg-[var(--accent-danger)] text-[var(--text-inverted)]
-    hover:opacity-90
-    shadow-[4px_4px_8px_var(--shadow-dark),-4px_-4px_8px_var(--shadow-light)]
-    active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2),inset_-2px_-2px_4px_rgba(255,255,255,0.1)]
+    bg-transparent text-(--grid-critical)
+    border border-(--grid-critical)
+    hover:bg-(--grid-critical)/10 hover:shadow-[0_0_20px_var(--grid-critical)]/20
   `,
+  terminal: `
+    bg-(--background) text-(--accent-primary)
+    border border-dashed border-(--accent-primary)/50
+    hover:border-(--accent-primary) hover:bg-(--accent-primary)/10
+  `
 }
 
 export const NeuButton = forwardRef<HTMLButtonElement, NeuButtonProps>(
@@ -62,9 +67,10 @@ export const NeuButton = forwardRef<HTMLButtonElement, NeuButtonProps>(
         ref={ref}
         disabled={isDisabled}
         className={cn(
-          "inline-flex items-center justify-center font-medium transition-all duration-200",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2",
-          "disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none",
+          "inline-flex items-center justify-center font-black transition-all duration-200",
+          "focus:outline-none focus:border-(--accent-primary)",
+          "disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none",
+          "rounded-none-none", // Strict industrial sharp corners
           sizeClasses[size],
           variantClasses[variant],
           className
@@ -72,9 +78,9 @@ export const NeuButton = forwardRef<HTMLButtonElement, NeuButtonProps>(
         {...props}
       >
         {loading && (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <Loader2 className="mr-3 h-3.5 w-3.5 animate-spin" />
         )}
-        {children}
+        <span className="relative z-10 flex items-center gap-2">{children}</span>
       </button>
     )
   }
@@ -82,15 +88,14 @@ export const NeuButton = forwardRef<HTMLButtonElement, NeuButtonProps>(
 
 NeuButton.displayName = "NeuButton"
 
-// Icon button variant for toolbar actions
 export const NeuIconButton = forwardRef<
   HTMLButtonElement,
   Omit<NeuButtonProps, "size"> & { size?: "sm" | "md" | "lg" }
 >(({ size = "md", className, ...props }, ref) => {
   const iconSizes = {
-    sm: "p-1.5 rounded-lg",
-    md: "p-2 rounded-xl",
-    lg: "p-3 rounded-xl",
+    sm: "p-2",
+    md: "p-3",
+    lg: "p-4",
   }
 
   return (

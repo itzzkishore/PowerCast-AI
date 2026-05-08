@@ -9,15 +9,18 @@ import { Header } from "@/components/layout/header"
 import { ChatAssistant } from "@/components/chat/chat-assistant"
 import { Toaster } from "react-hot-toast"
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ 
+  subsets: ["latin"],
+  variable: '--font-inter',
+})
 
 export const metadata: Metadata = {
-  title: "Powercast AI – Multi-Plant Power Forecasting Command Center",
-  description: "AI-powered grid forecasting platform for energy portfolio management with XGBoost ML predictions and optimization suggestions",
-  generator: "v0.app",
+  title: "POWERCAST AI // INDUSTRIAL_COMMAND_CENTER",
+  description: "High-precision grid telemetry, autonomous load forecasting, and industrial-grade optimization engine powered by XGBoost and Groq Intelligence.",
+  generator: "Powercast AI Core v2.0",
   applicationName: "Powercast AI",
-  keywords: ["energy", "power forecasting", "grid", "solar", "hydro", "nuclear", "thermal", "wind", "AI", "machine learning"],
-  authors: [{ name: "Powercast AI Team" }],
+  keywords: ["energy", "grid forecasting", "industrial futurism", "load prediction", "TNEB", "power management"],
+  authors: [{ name: "Industrial Intelligence Systems" }],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -29,9 +32,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 5,
-  userScalable: true,
-  themeColor: "#e4ebf5",
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#050b1a",
 }
 
 export default function RootLayout({
@@ -40,49 +43,43 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={inter.variable}>
       <head>
         <meta charSet="utf-8" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="theme-color" content="#e4ebf5" />
+        <meta name="theme-color" content="#050b1a" />
       </head>
-      <body className={`${inter.className} antialiased`}>
+      <body className="antialiased bg-(--background) text-(--text-primary) font-sans" suppressHydrationWarning>
         <ThemeProvider>
           <QueryProvider>
             <AuthProvider>
               <Header />
-              <div className="pt-16">
+              <main className="min-h-screen pt-16">
                 {children}
-              </div>
+              </main>
               <ChatAssistant />
               <Toaster 
                 position="bottom-right"
                 toastOptions={{
                   style: {
-                    background: 'var(--neu-bg)',
+                    background: 'var(--surface-elevated)',
                     color: 'var(--text-primary)',
-                    border: '1px solid var(--neu-border)',
-                    boxShadow: 'var(--shadow-raised)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: '0px',
+                    fontSize: '10px',
+                    fontWeight: '900',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.1em',
                   },
                 }}
               />
             </AuthProvider>
           </QueryProvider>
         </ThemeProvider>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                  navigator.serviceWorker.register('/sw.js').catch(() => {});
-                });
-              }
-            `,
-          }}
-        />
       </body>
     </html>
   )
 }
+

@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from "react"
-import { Brain, Loader2, Sparkles, AlertCircle } from "lucide-react"
+import { Brain, Loader2, Sparkles, AlertCircle, ShieldCheck } from "lucide-react"
 import { useModelStore, formatLastTrained, MODEL_STATUS_MESSAGES, type ModelStatus } from "@/lib/store/model-store"
 import { cn } from "@/lib/utils"
 
@@ -26,24 +26,24 @@ const STATUS_CONFIG: Record<ModelStatus, {
 }> = {
     'idle': {
         icon: Brain,
-        color: 'text-[var(--text-muted)]',
-        bgColor: 'bg-[var(--bg-secondary)]',
+        color: 'text-(--text-muted)',
+        bgColor: 'bg-(--surface-elevated)',
     },
     'loading': {
         icon: Loader2,
-        color: 'text-[var(--accent-warning)]',
-        bgColor: 'bg-[var(--accent-warning)]/10',
+        color: 'text-(--grid-warning)',
+        bgColor: 'bg-(--grid-warning)/10',
         animate: true,
     },
     'loaded': {
-        icon: Brain,
-        color: 'text-[var(--accent-success)]',
-        bgColor: 'bg-[var(--accent-success)]/10',
+        icon: ShieldCheck,
+        color: 'text-(--grid-nominal)',
+        bgColor: 'bg-(--grid-nominal)/10',
     },
     'not_found': {
         icon: Sparkles,
-        color: 'text-[var(--accent-primary)]',
-        bgColor: 'bg-[var(--accent-primary)]/10',
+        color: 'text-(--accent-primary)',
+        bgColor: 'bg-(--accent-primary)/10',
     },
 }
 
@@ -63,36 +63,36 @@ export function ActiveModelIndicator({ className, compact = false }: ActiveModel
         }
 
         if (modelStatus === 'not_found') {
-            return `New region: ${activeRegion.name}`
+            return `NEW NODE: ${activeRegion.name.toUpperCase()}`
         }
 
         // Model loaded
         const lastTrained = formatLastTrained(activeRegion.lastTrained)
         if (compact) {
-            return activeRegion.name
+            return activeRegion.name.toUpperCase()
         }
-        return `Using: ${activeRegion.name} (${lastTrained})`
+        return `NODE: ${activeRegion.name.toUpperCase()} [${lastTrained.toUpperCase()}]`
     }, [activeRegion, modelStatus, compact])
 
     return (
         <div
             className={cn(
-                "flex items-center gap-2 px-3 py-1.5 rounded-full transition-all",
+                "flex items-center gap-2 px-3 py-1 border border-(--border-default) transition-all",
                 config.bgColor,
                 className
             )}
         >
             <Icon
                 className={cn(
-                    "w-3.5 h-3.5",
+                    "w-3 h-3",
                     config.color,
                     config.animate && "animate-spin"
                 )}
             />
             <span
                 className={cn(
-                    "text-xs font-medium",
-                    modelStatus === 'loaded' ? "text-[var(--text-primary)]" : config.color
+                    "text-[10px] font-black uppercase tracking-widest",
+                    modelStatus === 'loaded' ? "text-(--text-primary)" : config.color
                 )}
             >
                 {displayText}
@@ -100,9 +100,9 @@ export function ActiveModelIndicator({ className, compact = false }: ActiveModel
 
             {/* Status dot indicator */}
             {modelStatus === 'loaded' && (
-                <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-success)] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent-success)]"></span>
+                <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full bg-(--grid-nominal) opacity-75"></span>
+                    <span className="relative inline-flex h-1.5 w-1.5 bg-(--grid-nominal)"></span>
                 </span>
             )}
         </div>

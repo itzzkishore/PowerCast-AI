@@ -16,17 +16,17 @@ export function ThemeToggle() {
   ]
 
   return (
-    <div className="flex items-center gap-1 p-1 neu-inset rounded-xl">
+    <div className="flex items-center gap-1 p-1 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none">
       {themes.map(({ value, icon: Icon, label }) => (
         <button
           key={value}
           onClick={() => setTheme(value)}
           aria-label={`Switch to ${label} theme`}
           className={cn(
-            "p-2 rounded-lg transition-all duration-200",
+            "p-2 rounded-none-none transition-all duration-200",
             theme === value
-              ? "neu-raised-sm text-[var(--accent-primary)]"
-              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              ? "neu-raised-sm text-(--accent-primary)"
+              : "text-(--text-muted) hover:text-(--text-primary)"
           )}
         >
           <Icon className="w-4 h-4" />
@@ -48,7 +48,7 @@ export function ThemeToggleSimple() {
     <button
       onClick={toggleTheme}
       aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`}
-      className="p-2.5 neu-flat rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:scale-[1.05] transition-all duration-200"
+      className="p-2.5 glass-panel border border-[var(--border-default)] rounded-none-none text-(--text-secondary) hover:text-(--text-primary) hover:scale-[1.05] transition-all duration-200"
     >
       {resolvedTheme === "dark" ? (
         <Sun className="w-5 h-5" />

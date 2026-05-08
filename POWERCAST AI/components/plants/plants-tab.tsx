@@ -85,10 +85,10 @@ export function PlantsTab() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">
+          <h2 className="text-xl data-mono font-bold text-(--text-primary) mb-2">
             Power Plants
           </h2>
-          <p className="text-[var(--text-muted)]">
+          <p className="text-(--text-muted)">
             Manage and monitor your power generation assets
           </p>
         </div>
@@ -113,28 +113,28 @@ export function PlantsTab() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <NeuCard variant="flat" padding="md">
               <div className="text-center">
-                <p className="text-2xl font-bold text-[var(--text-primary)]">{plants.length}</p>
-                <p className="text-sm text-[var(--text-muted)]">Total Plants</p>
+                <p className="text-xl data-mono font-bold text-(--text-primary)">{plants.length}</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">Total Plants</p>
               </div>
             </NeuCard>
             <NeuCard variant="flat" padding="md">
               <div className="text-center">
-                <p className="text-2xl font-bold text-[var(--accent-success)]">{onlinePlants}</p>
-                <p className="text-sm text-[var(--text-muted)]">Online</p>
+                <p className="text-xl data-mono font-bold text-(--accent-success)">{onlinePlants}</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">Online</p>
               </div>
             </NeuCard>
             <NeuCard variant="flat" padding="md">
               <div className="text-center">
-                <p className="text-2xl font-bold text-[var(--accent-primary)]">{Math.round(totalOutput).toLocaleString()}</p>
-                <p className="text-sm text-[var(--text-muted)]">Total MW</p>
+                <p className="text-xl data-mono font-bold text-(--accent-primary)">{Math.round(totalOutput).toLocaleString()}</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">Total MW</p>
               </div>
             </NeuCard>
             <NeuCard variant="flat" padding="md">
               <div className="text-center">
-                <p className="text-2xl font-bold text-[var(--text-primary)]">
+                <p className="text-xl data-mono font-bold text-(--text-primary)">
                   {totalCapacity > 0 ? ((totalOutput / totalCapacity) * 100).toFixed(1) : 0}%
                 </p>
-                <p className="text-sm text-[var(--text-muted)]">Utilization</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">Utilization</p>
               </div>
             </NeuCard>
           </div>
@@ -146,10 +146,10 @@ export function PlantsTab() {
                 key={filter.value}
                 onClick={() => setFilterType(filter.value)}
                 className={cn(
-                  "px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all",
+                  "px-3 py-1.5 rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] font-medium whitespace-nowrap transition-all",
                   filterType === filter.value
-                    ? "neu-pressed text-[var(--accent-primary)]"
-                    : "neu-flat text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "neu-pressed text-(--accent-primary)"
+                    : "glass-panel border border-[var(--border-default)] text-(--text-secondary) hover:text-(--text-primary)"
                 )}
               >
                 {filter.label}
@@ -161,8 +161,8 @@ export function PlantsTab() {
           {filteredPlants.length === 0 ? (
             <NeuCard variant="raised" padding="lg">
               <div className="text-center py-12">
-                <Activity className="w-16 h-16 mx-auto mb-4 text-[var(--text-tertiary)] opacity-50" />
-                <p className="text-[var(--text-muted)]">No plants found for this filter</p>
+                <Activity className="w-16 h-16 mx-auto mb-4 text-(--text-tertiary) opacity-50" />
+                <p className="text-(--text-muted)">No plants found for this filter</p>
               </div>
             </NeuCard>
           ) : (
@@ -184,16 +184,16 @@ export function PlantsTab() {
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
                           <div 
-                            className="p-3 rounded-xl transition-transform group-hover:scale-110"
+                            className="p-3 rounded-none-none transition-transform group-hover:scale-110"
                             style={{ backgroundColor: colors.bg }}
                           >
                             <Icon className="w-6 h-6" style={{ color: colors.primary }} />
                           </div>
                           <div>
-                            <NeuCardTitle className="group-hover:text-[var(--accent-primary)] transition-colors text-base">
+                            <NeuCardTitle className="group-hover:text-(--accent-primary) transition-colors text-base">
                               {plant.name}
                             </NeuCardTitle>
-                            <div className="flex items-center gap-1 text-xs text-[var(--text-muted)] mt-1">
+                            <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted) mt-1">
                               <MapPin className="w-3 h-3" />
                               {plant.location || "No location"}
                             </div>
@@ -201,12 +201,12 @@ export function PlantsTab() {
                         </div>
                         <div className="flex items-center gap-2">
                           <span className={cn(
-                            "px-2 py-1 rounded-lg text-xs font-medium capitalize",
+                            "px-2 py-1 rounded-none-none text-[9px] font-black uppercase tracking-[0.1em] font-medium capitalize",
                             plant.status === "online" 
-                              ? "bg-[var(--accent-success)]/10 text-[var(--accent-success)]"
+                              ? "bg-(--accent-success)/10 text-(--accent-success)"
                               : plant.status === "maintenance"
-                              ? "bg-[var(--accent-warning)]/10 text-[var(--accent-warning)]"
-                              : "bg-[var(--accent-danger)]/10 text-[var(--accent-danger)]"
+                              ? "bg-(--accent-warning)/10 text-(--accent-warning)"
+                              : "bg-(--accent-danger)/10 text-(--accent-danger)"
                           )}>
                             {plant.status}
                           </span>
@@ -227,15 +227,15 @@ export function PlantsTab() {
                         
                         {/* Output */}
                         <div>
-                          <div className="flex justify-between text-sm mb-2">
-                            <span className="text-[var(--text-muted)]">Current Output</span>
-                            <span className="font-semibold text-[var(--text-primary)]">
+                          <div className="flex justify-between text-[10px] font-black uppercase tracking-[0.2em] mb-2">
+                            <span className="text-(--text-muted)">Current Output</span>
+                            <span className="font-semibold text-(--text-primary)">
                               {Math.round(plant.current_output_mw)} / {plant.capacity_mw} MW
                             </span>
                           </div>
-                          <div className="h-2 neu-inset rounded-full overflow-hidden">
+                          <div className="h-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none overflow-hidden">
                             <div 
-                              className="h-full rounded-full transition-all duration-500"
+                              className="h-full rounded-none-none transition-all duration-500"
                               style={{ 
                                 width: `${utilization}%`,
                                 backgroundColor: colors.primary 
@@ -245,21 +245,21 @@ export function PlantsTab() {
                         </div>
                         
                         {/* Stats Row */}
-                        <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
+                        <div className="flex items-center justify-between pt-2 border-t border-(--border-subtle)">
                           <div className="flex items-center gap-2">
-                            <Activity className="w-4 h-4 text-[var(--text-muted)]" />
-                            <span className="text-sm text-[var(--text-secondary)]">
+                            <Activity className="w-4 h-4 text-(--text-muted)" />
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-secondary)">
                               {plant.efficiency_pct ? `${plant.efficiency_pct}%` : "N/A"} efficiency
                             </span>
                           </div>
-                          <span className="text-sm font-medium" style={{ color: colors.primary }}>
+                          <span className="text-[10px] font-black uppercase tracking-[0.2em] font-medium" style={{ color: colors.primary }}>
                             {utilization}%
                           </span>
                         </div>
   
                         {/* Expanded Actions */}
                         {selectedPlant === plant.id && (
-                          <div className="flex items-center gap-2 pt-3 border-t border-[var(--border-subtle)] animate-fade-in">
+                          <div className="flex items-center gap-2 pt-3 border-t border-(--border-subtle) animate-fade-in">
                             <NeuButton variant="secondary" size="sm" className="flex-1">
                               <Edit className="w-3 h-3 mr-1" />
                               Edit

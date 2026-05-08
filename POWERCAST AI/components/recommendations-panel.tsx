@@ -42,14 +42,14 @@ export function RecommendationsPanel() {
       <h3 className="text-lg font-semibold text-primary mb-4">Gemini AI Recommendations</h3>
       <div className="space-y-4">
         {recommendations.map((rec) => (
-          <div key={rec.id} className={`p-4 bg-gray-50 rounded-lg ${getPriorityColor(rec.priority)}`}>
+          <div key={rec.id} className={`p-4 bg-gray-50 rounded-none-none ${getPriorityColor(rec.priority)}`}>
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-3">
                 <div className="text-primary">{rec.icon}</div>
                 <h4 className="font-semibold text-foreground">{rec.title}</h4>
               </div>
               <span
-                className={`text-xs px-2 py-1 rounded font-medium ${
+                className={`text-[9px] font-black uppercase tracking-[0.1em] px-2 py-1 rounded-none font-medium ${
                   rec.priority === "high"
                     ? "bg-red-100 text-red-700"
                     : rec.priority === "medium"
@@ -60,8 +60,8 @@ export function RecommendationsPanel() {
                 {rec.priority.toUpperCase()}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground mb-2">{rec.description}</p>
-            <button className="text-sm font-medium text-primary hover:text-secondary transition">{rec.action} →</button>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-2">{rec.description}</p>
+            <button className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-primary hover:text-secondary transition">{rec.action} →</button>
           </div>
         ))}
       </div>

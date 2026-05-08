@@ -48,13 +48,13 @@ export function ForecastsTab({ portfolio }: ForecastsTabProps) {
   return (
     <div className="space-y-6">
       {/* Controls */}
-      <div className="flex items-center gap-4 bg-white p-4 rounded-lg border border-border">
+      <div className="flex items-center gap-4 bg-white p-4 rounded-none-none border border-border">
         <div>
-          <label className="text-sm font-medium text-foreground">Forecast Horizon</label>
+          <label className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-foreground">Forecast Horizon</label>
           <select
             value={horizon}
             onChange={(e) => setHorizon(Number(e.target.value))}
-            className="mt-1 px-3 py-2 rounded border border-border text-sm"
+            className="mt-1 px-3 py-2 rounded-none border border-border text-[10px] font-black uppercase tracking-[0.2em]"
           >
             <option value={24}>24 hours</option>
             <option value={168}>7 days</option>
@@ -95,17 +95,17 @@ export function ForecastsTab({ portfolio }: ForecastsTabProps) {
           <Card className="p-6 bg-white border border-border">
             <h3 className="text-lg font-semibold text-primary mb-4">Gemini Forecast Summary</h3>
             <div className="grid grid-cols-3 gap-4 mb-4">
-              <div className="p-3 bg-blue-50 rounded">
-                <p className="text-xs text-muted-foreground">P50 Net Load</p>
-                <p className="text-2xl font-bold text-primary">{forecast.netLoad.p50} MW</p>
+              <div className="p-3 bg-blue-50 rounded-none">
+                <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">P50 Net Load</p>
+                <p className="text-xl data-mono font-bold text-primary">{forecast.netLoad.p50} MW</p>
               </div>
-              <div className="p-3 bg-green-50 rounded">
-                <p className="text-xs text-muted-foreground">PV Generation</p>
-                <p className="text-2xl font-bold text-secondary">{forecast.pvGeneration.p50} MW</p>
+              <div className="p-3 bg-green-50 rounded-none">
+                <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">PV Generation</p>
+                <p className="text-xl data-mono font-bold text-secondary">{forecast.pvGeneration.p50} MW</p>
               </div>
-              <div className="p-3 bg-orange-50 rounded">
-                <p className="text-xs text-muted-foreground">Confidence</p>
-                <p className="text-2xl font-bold text-accent">{forecast.confidence}</p>
+              <div className="p-3 bg-orange-50 rounded-none">
+                <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">Confidence</p>
+                <p className="text-xl data-mono font-bold text-accent">{forecast.confidence}</p>
               </div>
             </div>
 
@@ -113,7 +113,7 @@ export function ForecastsTab({ portfolio }: ForecastsTabProps) {
               <h4 className="font-semibold text-foreground mb-2">Key Risks</h4>
               <ul className="space-y-1">
                 {forecast.risks.map((risk, idx) => (
-                  <li key={idx} className="text-sm text-foreground flex items-start">
+                  <li key={idx} className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground flex items-start">
                     <span className="mr-2">•</span>
                     {risk}
                   </li>
@@ -125,7 +125,7 @@ export function ForecastsTab({ portfolio }: ForecastsTabProps) {
               <h4 className="font-semibold text-foreground mb-2">Recommendations</h4>
               <ul className="space-y-1">
                 {forecast.recommendations.map((rec, idx) => (
-                  <li key={idx} className="text-sm text-foreground flex items-start">
+                  <li key={idx} className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground flex items-start">
                     <span className="mr-2">→</span>
                     {rec}
                   </li>
@@ -136,9 +136,9 @@ export function ForecastsTab({ portfolio }: ForecastsTabProps) {
 
           {/* Forecast Data Table */}
           <Card className="p-6 bg-white border border-border">
-            <h3 className="text-sm font-semibold text-primary mb-3">Detailed Forecast</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] font-semibold text-primary mb-3">Detailed Forecast</h3>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-[10px] font-black uppercase tracking-[0.2em]">
                 <thead>
                   <tr className="border-b border-border">
                     <th className="text-left py-2 px-2 font-semibold">Hour</th>

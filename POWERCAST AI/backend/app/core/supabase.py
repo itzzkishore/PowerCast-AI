@@ -77,14 +77,13 @@ class MockDatabase:
         import uuid
         import random
 
-        # Demo plants
-        plant_types = ["solar", "hydro", "nuclear", "wind", "thermal"]
+        # Demo plants - Localized for Tamil Nadu / Southern Regional Grid (SRLDC)
         plant_names = [
-            ("Solar Farm Alpha", "solar", 500, "Zurich, CH"),
-            ("Hydro Station Beta", "hydro", 800, "Lucerne, CH"),
-            ("Nuclear Plant Gamma", "nuclear", 1000, "Bern, CH"),
-            ("Wind Farm Delta", "wind", 300, "Basel, CH"),
-            ("Thermal Plant Epsilon", "thermal", 600, "Geneva, CH"),
+            ("Tuticorin Thermal Power Station", "thermal", 1050, "Tuticorin, TN"),
+            ("Kamuthi Solar Park", "solar", 648, "Kamuthi, TN"),
+            ("Mettur Hydro Station", "hydro", 240, "Mettur, TN"),
+            ("Kudankulam Nuclear Plant", "nuclear", 2000, "Kudankulam, TN"),
+            ("Muppandal Wind Farm", "wind", 1500, "Kanyakumari, TN"),
         ]
 
         for name, plant_type, capacity, location in plant_names:
@@ -101,7 +100,7 @@ class MockDatabase:
                 "status": "online",
                 "location": location,
                 "efficiency_pct": round((current_output / capacity) * 100, 2),
-                "metadata": {},
+                "metadata": {"region_code": "SOUTH_TN_TNEB"},
                 "created_at": datetime.utcnow().isoformat(),
                 "updated_at": datetime.utcnow().isoformat(),
             }
@@ -111,9 +110,10 @@ class MockDatabase:
             base_time = datetime.utcnow()
             for i in range(96):  # 24 hours of 15-min intervals
                 timestamp = base_time + timedelta(minutes=15 * i)
-                # Simulate a realistic pattern
-                hour_factor = 1.0 + 0.3 * (1 - abs(12 - timestamp.hour) / 12)
-                output = current_output * hour_factor * random.uniform(0.9, 1.1)
+                # Simulate a realistic pattern for India (Peak at 10am and 7pm)
+                h = timestamp.hour
+                pattern_factor = 0.7 + 0.3 * (1 - abs(12 - h) / 12) if h < 16 else 0.8 + 0.2 * (1 - abs(19 - h) / 5)
+                output = current_output * pattern_factor * random.uniform(0.95, 1.05)
 
                 cls._forecasts[plant_id].append(
                     {
@@ -121,14 +121,28 @@ class MockDatabase:
                         "plant_id": plant_id,
                         "timestamp": timestamp.isoformat(),
                         "output_mw": round(output, 2),
-                        "temperature": round(20 + random.uniform(-5, 10), 1),
-                        "humidity": round(random.uniform(40, 80), 1),
-                        "wind_speed": round(random.uniform(0, 15), 1),
-                        "cloud_cover": round(random.uniform(0, 100), 1),
+                        "temperature": round(32 + random.uniform(-2, 5), 1), # Chennai temps
+                        "humidity": round(random.uniform(60, 90), 1),
+                        "wind_speed": round(random.uniform(5, 20), 1),
+                        "cloud_cover": round(random.uniform(0, 40), 1),
                     }
                 )
 
-        logger.info(f"Seeded {len(cls._plants)} demo plants for user {user_id}")
+        # Seed initial optimization suggestions
+        suggestion_id = str(uuid.uuid4())
+        cls._suggestions[suggestion_id] = {
+            "id": suggestion_id,
+            "user_id": user_id,
+            "type": "curtailment",
+            "priority": "high",
+            "title": "Solar Curtailment Advised",
+            "description": "High solar generation expected during evening dip. Advise curtailing 200MW from Kamuthi to maintain frequency stability.",
+            "impact_mw": 200.0,
+            "status": "active",
+            "created_at": datetime.utcnow().isoformat(),
+        }
+
+        logger.info(f"Seeded {len(cls._plants)} India-specific demo plants for user {user_id}")
 
     @classmethod
     def get_plants(cls, user_id: str) -> List[Dict[str, Any]]:

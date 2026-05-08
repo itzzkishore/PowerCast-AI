@@ -275,7 +275,7 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
   const isReadyToInitialize = file && parseResult && validationErrors.length === 0 && plantName.trim() && capacity > 0
 
   if (!hydrated) {
-    return <div className="h-[80vh] flex items-center justify-center text-[var(--text-muted)]">Loading...</div>
+    return <div className="h-[80vh] flex items-center justify-center text-(--text-muted)">Loading...</div>
   }
 
   return (
@@ -283,10 +283,10 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-[var(--text-primary)]">
+          <h2 className="text-xl font-bold text-(--text-primary)">
             {forecastInitialized ? "Session Active" : "Powercast Command Center"}
           </h2>
-          <p className="text-sm text-[var(--text-muted)]">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">
             {forecastInitialized
               ? `${storedPlantName} (${storedPlantType?.toUpperCase()}) - ${storedCapacity} MW`
               : "Configure plant and upload data to generate forecasts"
@@ -307,10 +307,10 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
           return (
             <NeuCard key={kpi.label} variant="flat" padding="sm">
               <div className="flex items-center gap-2">
-                <Icon className="w-4 h-4 text-[var(--accent-primary)]" />
+                <Icon className="w-4 h-4 text-(--accent-primary)" />
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">{kpi.label}</p>
-                  <p className="text-lg font-bold text-[var(--text-primary)]">{kpi.value}<span className="text-xs font-normal ml-0.5">{kpi.unit}</span></p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">{kpi.label}</p>
+                  <p className="text-lg font-bold text-(--text-primary)">{kpi.value}<span className="text-[9px] font-black uppercase tracking-[0.1em] font-normal ml-0.5">{kpi.unit}</span></p>
                 </div>
               </div>
             </NeuCard>
@@ -324,8 +324,8 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
           {/* Plant Configuration - Redesigned */}
           <NeuCard variant="raised" padding="md">
             <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="w-4 h-4 text-[var(--accent-primary)]" />
-              <span className="font-semibold text-sm text-[var(--text-primary)]">Configure Plant</span>
+              <Sparkles className="w-4 h-4 text-(--accent-primary)" />
+              <span className="font-semibold text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary)">Configure Plant</span>
             </div>
 
             {/* Name + Capacity inline */}
@@ -335,7 +335,7 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                 value={plantName}
                 onChange={(e) => setPlantName(e.target.value)}
                 placeholder="Plant name"
-                className="px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] bg-transparent focus:outline-none"
+                className="px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) placeholder:text-(--text-subtle) bg-transparent focus:outline-none"
               />
               <div className="relative">
                 <input
@@ -343,15 +343,15 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                   value={capacity}
                   onChange={(e) => setCapacity(Number(e.target.value))}
                   min={1}
-                  className="w-full px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] bg-transparent focus:outline-none"
+                  className="w-full px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) bg-transparent focus:outline-none"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)]">MW</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">MW</span>
               </div>
             </div>
 
             {/* Plant Type Selector */}
             <div className="space-y-2 mb-4">
-              <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">
                 <Zap className="w-3.5 h-3.5" />
                 <span>Plant Type</span>
               </div>
@@ -363,10 +363,10 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                       key={type}
                       onClick={() => setPlantType(type)}
                       className={cn(
-                        "relative flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-200",
+                        "relative flex items-center gap-2 px-3 py-2 rounded-none-none text-[9px] font-black uppercase tracking-[0.1em] font-medium transition-all duration-200",
                         isSelected
-                          ? "neu-raised scale-[1.02] ring-2 ring-offset-1 ring-offset-[var(--bg-card)]"
-                          : "neu-flat text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:scale-[1.01]"
+                          ? "neu-raised scale-[1.02] ring-2 ring-offset-1 ring-offset-(--bg-card)"
+                          : "glass-panel border border-[var(--border-default)] text-(--text-muted) hover:text-(--text-primary) hover:scale-[1.01]"
                       )}
                       style={isSelected ? {
                         background: `linear-gradient(135deg, var(--plant-${type})15, var(--plant-${type})08)`,
@@ -377,7 +377,7 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                       {/* Selection indicator dot */}
                       {isSelected && (
                         <span
-                          className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-[var(--bg-card)] flex items-center justify-center"
+                          className="absolute -top-1 -right-1 w-3 h-3 rounded-none-none border-2 border-(--bg-card) flex items-center justify-center"
                           style={{ backgroundColor: `var(--plant-${type})` }}
                         >
                           <svg className="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
@@ -392,7 +392,7 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                         )}
                         style={isSelected ? { color: `var(--plant-${type})` } : undefined}
                       />
-                      <span className={isSelected ? "text-[var(--text-primary)]" : ""}>
+                      <span className={isSelected ? "text-(--text-primary)" : ""}>
                         {label}
                       </span>
                     </button>
@@ -403,7 +403,7 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
 
             {/* Location Configuration */}
             <div className="space-y-2 mb-4">
-              <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>Location</span>
               </div>
@@ -420,10 +420,10 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                       }
                     }
                   }}
-                  className="px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] bg-transparent focus:outline-none appearance-none"
+                  className="px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) bg-transparent focus:outline-none appearance-none"
                 >
                   {PRESET_LOCATIONS.map(p => (
-                    <option key={p.name} value={p.name} className="bg-[var(--bg-card)] text-[var(--text-primary)]">
+                    <option key={p.name} value={p.name} className="bg-(--bg-card) text-(--text-primary)">
                       {p.name}
                     </option>
                   ))}
@@ -435,18 +435,18 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                       value={latitude}
                       onChange={(e) => setLatitude(Number(e.target.value))}
                       placeholder="Lat"
-                      className="px-2 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] bg-transparent focus:outline-none"
+                      className="px-2 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) bg-transparent focus:outline-none"
                     />
                     <input
                       type="number"
                       value={longitude}
                       onChange={(e) => setLongitude(Number(e.target.value))}
                       placeholder="Lon"
-                      className="px-2 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] bg-transparent focus:outline-none"
+                      className="px-2 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) bg-transparent focus:outline-none"
                     />
                   </div>
                 ) : (
-                  <div className="px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-muted)] bg-transparent flex items-center justify-between">
+                  <div className="px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted) bg-transparent flex items-center justify-between">
                     <span>{latitude.toFixed(2)}, {longitude.toFixed(2)}</span>
                   </div>
                 )}
@@ -454,13 +454,13 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
             </div>
 
             {/* Generator Fleet Section - Action-First Redesign */}
-            <div className="pt-4 border-t border-[var(--border-default)]">
+            <div className="pt-4 border-t border-(--border-default)">
               {/* Header with Add Button at TOP */}
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-[var(--accent-primary)]" />
-                  <span className="font-semibold text-sm text-[var(--text-primary)]">Generator Fleet</span>
-                  <span className="text-xs text-[var(--text-muted)]">({generators.length}/10)</span>
+                  <Zap className="w-4 h-4 text-(--accent-primary)" />
+                  <span className="font-semibold text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary)">Generator Fleet</span>
+                  <span className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">({generators.length}/10)</span>
                 </div>
                 <NeuButton
                   variant="primary"
@@ -470,7 +470,7 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                     setIsAddUnitModalOpen(true)
                   }}
                   disabled={generators.length >= 10}
-                  className="!py-1.5 !px-3"
+                  className="py-1.5! px-3!"
                 >
                   <Plus className="w-3.5 h-3.5 mr-1" />
                   Add Unit
@@ -491,34 +491,34 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                   ))}
                 </div>
               ) : (
-                <div className="py-6 text-center text-sm text-[var(--text-muted)] neu-inset rounded-xl mb-3">
+                <div className="py-6 text-center text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted) bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none mb-3">
                   <Zap className="w-8 h-8 mx-auto mb-2 opacity-30" />
                   <p>No units configured yet</p>
-                  <p className="text-xs mt-1">Click "Add Unit" to get started</p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.1em] mt-1">Click "Add Unit" to get started</p>
                 </div>
               )}
 
               {/* Subtle Capacity Progress - Only show if generators exist */}
               {generators.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[var(--text-muted)]">
+                  <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-[0.1em]">
+                    <span className="text-(--text-muted)">
                       Total: {totalGeneratorCapacity} MW
                     </span>
                     {isOverCapacity && (
-                      <span className="text-[var(--accent-warning)]">
+                      <span className="text-(--accent-warning)">
                         {capacityDifference} MW over target
                       </span>
                     )}
                   </div>
                   {/* Progress bar */}
-                  <div className="h-1.5 rounded-full bg-[var(--bg-secondary)] overflow-hidden">
+                  <div className="h-1.5 rounded-none-none bg-(--bg-secondary) overflow-hidden">
                     <div
                       className={cn(
-                        "h-full rounded-full transition-all duration-300",
+                        "h-full rounded-none-none transition-all duration-300",
                         isOverCapacity
-                          ? "bg-[var(--accent-warning)]"
-                          : "bg-[var(--accent-primary)]"
+                          ? "bg-(--accent-warning)"
+                          : "bg-(--accent-primary)"
                       )}
                       style={{ width: `${Math.min(capacityPercentage, 100)}%` }}
                     />
@@ -531,8 +531,8 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
           {/* CSV Upload - Compact */}
           <NeuCard variant="raised" padding="md">
             <div className="flex items-center gap-2 mb-3">
-              <Upload className="w-4 h-4 text-[var(--accent-primary)]" />
-              <span className="font-semibold text-sm text-[var(--text-primary)]">Upload Data</span>
+              <Upload className="w-4 h-4 text-(--accent-primary)" />
+              <span className="font-semibold text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary)">Upload Data</span>
             </div>
 
             <div
@@ -541,40 +541,40 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
               onDragOver={handleDrag}
               onDrop={handleDrop}
               className={cn(
-                "relative border-2 border-dashed rounded-xl p-4 text-center transition-all cursor-pointer",
-                isDragging ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]/5" : "border-[var(--border-default)]"
+                "relative border-2 border-dashed rounded-none-none p-4 text-center transition-all cursor-pointer",
+                isDragging ? "border-(--accent-primary) bg-(--accent-primary)/5" : "border-(--border-default)"
               )}
             >
               <input type="file" accept=".csv" onChange={handleFileSelect} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
               {file ? (
                 <div className="flex items-center justify-center gap-2">
-                  <FileCheck className="w-5 h-5 text-[var(--accent-primary)]" />
+                  <FileCheck className="w-5 h-5 text-(--accent-primary)" />
                   <div className="text-left">
-                    <p className="text-sm font-medium text-[var(--text-primary)]">{file.name}</p>
-                    <p className="text-xs text-[var(--text-muted)]">{parseResult?.rowCount} rows</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-primary)">{file.name}</p>
+                    <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">{parseResult?.rowCount} rows</p>
                   </div>
-                  <button onClick={(e) => { e.stopPropagation(); clearFile() }} className="p-1 neu-flat rounded-lg">
-                    <X className="w-3 h-3 text-[var(--text-muted)]" />
+                  <button onClick={(e) => { e.stopPropagation(); clearFile() }} className="p-1 glass-panel border border-[var(--border-default)] rounded-none-none">
+                    <X className="w-3 h-3 text-(--text-muted)" />
                   </button>
                 </div>
               ) : (
                 <div>
-                  <Upload className="w-6 h-6 mx-auto mb-1 text-[var(--text-muted)]" />
-                  <p className="text-xs text-[var(--text-muted)]">Drop CSV or click to browse</p>
+                  <Upload className="w-6 h-6 mx-auto mb-1 text-(--text-muted)" />
+                  <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">Drop CSV or click to browse</p>
                 </div>
               )}
             </div>
 
             {validationErrors.length > 0 && (
-              <div className="mt-2 p-2 rounded-lg bg-[var(--accent-danger)]/10 text-xs">
+              <div className="mt-2 p-2 rounded-none-none bg-(--accent-danger)/10 text-[9px] font-black uppercase tracking-[0.1em]">
                 {validationErrors.map((e, i) => (
-                  <div key={i} className="flex items-center gap-1"><AlertCircle className="w-3 h-3 text-[var(--accent-danger)]" />{e}</div>
+                  <div key={i} className="flex items-center gap-1"><AlertCircle className="w-3 h-3 text-(--accent-danger)" />{e}</div>
                 ))}
               </div>
             )}
 
             {summary && summary.rowCount > 0 && validationErrors.length === 0 && (
-              <div className="mt-2 text-xs text-[var(--text-muted)] grid grid-cols-2 gap-1">
+              <div className="mt-2 text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted) grid grid-cols-2 gap-1">
                 <span>Avg: {summary.avgOutput.toFixed(0)} MW</span>
                 <span>Max: {summary.maxOutput.toFixed(0)} MW</span>
               </div>
@@ -614,19 +614,19 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
         <div className="grid grid-cols-2 gap-3">
           <NeuCard variant="raised" padding="md" className="cursor-pointer hover:scale-[1.01] transition-transform" onClick={onNavigateToForecasts}>
             <div className="flex items-center gap-3">
-              <TrendingUp className="w-6 h-6 text-[var(--accent-primary)]" />
+              <TrendingUp className="w-6 h-6 text-(--accent-primary)" />
               <div>
-                <p className="font-semibold text-[var(--text-primary)]">View Forecasts</p>
-                <p className="text-xs text-[var(--text-muted)]">Predictions with confidence bands</p>
+                <p className="font-semibold text-(--text-primary)">View Forecasts</p>
+                <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">Predictions with confidence bands</p>
               </div>
             </div>
           </NeuCard>
           <NeuCard variant="raised" padding="md" className="cursor-pointer hover:scale-[1.01] transition-transform">
             <div className="flex items-center gap-3">
-              <Sparkles className="w-6 h-6 text-[var(--accent-warning)]" />
+              <Sparkles className="w-6 h-6 text-(--accent-warning)" />
               <div>
-                <p className="font-semibold text-[var(--text-primary)]">Optimizations</p>
-                <p className="text-xs text-[var(--text-muted)]">Recommendations for {storedPlantType}</p>
+                <p className="font-semibold text-(--text-primary)">Optimizations</p>
+                <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">Recommendations for {storedPlantType}</p>
               </div>
             </div>
           </NeuCard>

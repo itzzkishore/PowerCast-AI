@@ -75,15 +75,15 @@ export function SignupForm() {
   // Success state
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--neu-bg)]">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-(--neu-bg)">
         <NeuCard variant="raised" className="max-w-md w-full p-8 text-center">
-          <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-green-500/10 flex items-center justify-center">
+          <div className="w-16 h-16 mx-auto mb-6 rounded-none-none bg-green-500/10 flex items-center justify-center">
             <CheckCircle2 className="w-8 h-8 text-green-500" />
           </div>
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-3">
+          <h2 className="text-xl font-semibold text-(--text-primary) mb-3">
             Check Your Email
           </h2>
-          <p className="text-[var(--text-secondary)] mb-6">
+          <p className="text-(--text-secondary) mb-6">
             We've sent a confirmation link to <strong>{email}</strong>. Click the
             link to verify your account.
           </p>
@@ -98,18 +98,18 @@ export function SignupForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--neu-bg)]">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-(--neu-bg)">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-secondary)] shadow-lg">
+          <div className="p-3 rounded-none-none bg-gradient-to-br from-(--accent) to-(--accent-secondary) shadow-lg">
             <Zap className="w-8 h-8 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+            <h1 className="text-xl data-mono font-bold text-(--text-primary)">
               Powercast AI
             </h1>
-            <p className="text-sm text-[var(--text-tertiary)]">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-tertiary)">
               Grid Forecasting Platform
             </p>
           </div>
@@ -117,14 +117,14 @@ export function SignupForm() {
 
         {/* Signup Card */}
         <NeuCard variant="raised" className="p-8">
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-6 text-center">
+          <h2 className="text-xl font-semibold text-(--text-primary) mb-6 text-center">
             Create Your Account
           </h2>
 
           {/* Demo Mode Notice */}
           {!isConfigured && (
-            <div className="mb-6 p-4 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/20">
-              <p className="text-sm text-[var(--accent)] text-center">
+            <div className="mb-6 p-4 rounded-none-none bg-(--accent)/10 border border-(--accent)/20">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--accent) text-center">
                 <strong>Demo Mode:</strong> Supabase not configured. Sign up to
                 continue with demo account.
               </p>
@@ -133,9 +133,9 @@ export function SignupForm() {
 
           {/* Error Message */}
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3">
+            <div className="mb-6 p-4 rounded-none-none bg-red-500/10 border border-red-500/20 flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-              <p className="text-sm text-red-500">{error}</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-red-500">{error}</p>
             </div>
           )}
 
@@ -144,19 +144,19 @@ export function SignupForm() {
             <div>
               <label
                 htmlFor="name"
-                className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
+                className="block text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-secondary) mb-2"
               >
                 Full Name
               </label>
               <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
+                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-(--text-tertiary)" />
                 <input
                   id="name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="John Doe"
-                  className="w-full pl-12 pr-4 py-3 rounded-xl neu-inset bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="w-full pl-12 pr-4 py-3 rounded-none-none bg-[var(--surface-elevated)] border border-[var(--border-default)] bg-transparent text-(--text-primary) placeholder:text-(--text-tertiary) focus:outline-none focus:ring-2 focus:ring-(--accent)/50"
                   required
                 />
               </div>
@@ -166,19 +166,19 @@ export function SignupForm() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
+                className="block text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-secondary) mb-2"
               >
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-(--text-tertiary)" />
                 <input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full pl-12 pr-4 py-3 rounded-xl neu-inset bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="w-full pl-12 pr-4 py-3 rounded-none-none bg-[var(--surface-elevated)] border border-[var(--border-default)] bg-transparent text-(--text-primary) placeholder:text-(--text-tertiary) focus:outline-none focus:ring-2 focus:ring-(--accent)/50"
                   required
                 />
               </div>
@@ -188,25 +188,25 @@ export function SignupForm() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
+                className="block text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-secondary) mb-2"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-(--text-tertiary)" />
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-12 pr-12 py-3 rounded-xl neu-inset bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="w-full pl-12 pr-12 py-3 rounded-none-none bg-[var(--surface-elevated)] border border-[var(--border-default)] bg-transparent text-(--text-primary) placeholder:text-(--text-tertiary) focus:outline-none focus:ring-2 focus:ring-(--accent)/50"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-(--text-tertiary) hover:text-(--text-secondary)"
                 >
                   {showPassword ? (
                     <EyeOff className="w-5 h-5" />
@@ -222,8 +222,8 @@ export function SignupForm() {
                   {passwordRequirements.map((req) => (
                     <div
                       key={req.label}
-                      className={`flex items-center gap-2 text-xs ${
-                        req.met ? "text-green-500" : "text-[var(--text-tertiary)]"
+                      className={`flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.1em] ${
+                        req.met ? "text-green-500" : "text-(--text-tertiary)"
                       }`}
                     >
                       <CheckCircle2
@@ -242,37 +242,37 @@ export function SignupForm() {
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
+                className="block text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-secondary) mb-2"
               >
                 Confirm Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-(--text-tertiary)" />
                 <input
                   id="confirmPassword"
                   type={showPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-12 pr-4 py-3 rounded-xl neu-inset bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="w-full pl-12 pr-4 py-3 rounded-none-none bg-[var(--surface-elevated)] border border-[var(--border-default)] bg-transparent text-(--text-primary) placeholder:text-(--text-tertiary) focus:outline-none focus:ring-2 focus:ring-(--accent)/50"
                   required
                 />
               </div>
               {confirmPassword && password !== confirmPassword && (
-                <p className="mt-2 text-xs text-red-500">
+                <p className="mt-2 text-[9px] font-black uppercase tracking-[0.1em] text-red-500">
                   Passwords do not match
                 </p>
               )}
             </div>
 
             {/* Terms */}
-            <p className="text-xs text-[var(--text-tertiary)]">
+            <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-tertiary)">
               By creating an account, you agree to our{" "}
-              <a href="#" className="text-[var(--accent)] hover:underline">
+              <a href="#" className="text-(--accent) hover:underline">
                 Terms of Service
               </a>{" "}
               and{" "}
-              <a href="#" className="text-[var(--accent)] hover:underline">
+              <a href="#" className="text-(--accent) hover:underline">
                 Privacy Policy
               </a>
               .
@@ -290,11 +290,11 @@ export function SignupForm() {
           </form>
 
           {/* Sign In Link */}
-          <p className="mt-8 text-center text-sm text-[var(--text-tertiary)]">
+          <p className="mt-8 text-center text-[10px] font-black uppercase tracking-[0.2em] text-(--text-tertiary)">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="text-[var(--accent)] hover:underline font-medium"
+              className="text-(--accent) hover:underline font-medium"
             >
               Sign in
             </Link>

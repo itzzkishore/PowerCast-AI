@@ -27,7 +27,7 @@ export function PortfolioChart({ portfolio }: PortfolioChartProps) {
   const data = generateChartData()
 
   return (
-    <div className="bg-white rounded-lg p-6 shadow-sm border border-border mb-6">
+    <div className="bg-white rounded-none-none p-6 shadow-sm border border-border mb-6">
       <h3 className="text-lg font-semibold text-primary mb-4">Portfolio Output vs Load (24h)</h3>
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart data={data}>

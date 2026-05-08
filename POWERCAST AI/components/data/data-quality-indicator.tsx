@@ -30,24 +30,24 @@ const SEVERITY_CONFIG: Record<'positive' | 'informational' | 'blocking', {
 }> = {
     'positive': {
         icon: CheckCircle,
-        bgColor: 'bg-[var(--accent-success)]/5',
-        borderColor: 'border-[var(--accent-success)]/20',
-        iconColor: 'text-[var(--accent-success)]',
-        textColor: 'text-[var(--accent-success)]',
+        bgColor: 'bg-(--accent-success)/5',
+        borderColor: 'border-(--accent-success)/20',
+        iconColor: 'text-(--accent-success)',
+        textColor: 'text-(--accent-success)',
     },
     'informational': {
         icon: Info,
-        bgColor: 'bg-[var(--accent-primary)]/5',
-        borderColor: 'border-[var(--accent-primary)]/20',
-        iconColor: 'text-[var(--accent-primary)]',
-        textColor: 'text-[var(--text-primary)]',
+        bgColor: 'bg-(--accent-primary)/5',
+        borderColor: 'border-(--accent-primary)/20',
+        iconColor: 'text-(--accent-primary)',
+        textColor: 'text-(--text-primary)',
     },
     'blocking': {
         icon: AlertTriangle,
-        bgColor: 'bg-[var(--accent-danger)]/5',
-        borderColor: 'border-[var(--accent-danger)]/20',
-        iconColor: 'text-[var(--accent-danger)]',
-        textColor: 'text-[var(--accent-danger)]',
+        bgColor: 'bg-(--accent-danger)/5',
+        borderColor: 'border-(--accent-danger)/20',
+        iconColor: 'text-(--accent-danger)',
+        textColor: 'text-(--accent-danger)',
     },
 }
 
@@ -66,7 +66,7 @@ export function DataQualityIndicator({ className, showDetails = false }: DataQua
 
     return (
         <div className={cn(
-            "rounded-xl border transition-all",
+            "rounded-none-none border transition-all",
             config.bgColor,
             config.borderColor,
             className
@@ -81,17 +81,17 @@ export function DataQualityIndicator({ className, showDetails = false }: DataQua
             >
                 <div className="flex items-center gap-2">
                     <Icon className={cn("w-4 h-4", config.iconColor)} />
-                    <span className={cn("text-sm font-medium", config.textColor)}>
+                    <span className={cn("text-[10px] font-black uppercase tracking-[0.2em] font-medium", config.textColor)}>
                         {qualityInfo.message}
                     </span>
                 </div>
 
                 {hasDetails && showDetails && (
-                    <button className="p-1 rounded-lg hover:bg-[var(--bg-secondary)] transition-colors">
+                    <button className="p-1 rounded-none-none hover:bg-(--bg-secondary) transition-colors">
                         {isExpanded ? (
-                            <ChevronUp className="w-4 h-4 text-[var(--text-muted)]" />
+                            <ChevronUp className="w-4 h-4 text-(--text-muted)" />
                         ) : (
-                            <ChevronDown className="w-4 h-4 text-[var(--text-muted)]" />
+                            <ChevronDown className="w-4 h-4 text-(--text-muted)" />
                         )}
                     </button>
                 )}
@@ -99,22 +99,22 @@ export function DataQualityIndicator({ className, showDetails = false }: DataQua
 
             {/* Expanded details */}
             {isExpanded && hasDetails && (
-                <div className="px-3 pb-3 pt-0 border-t border-[var(--border-subtle)] mt-0">
+                <div className="px-3 pb-3 pt-0 border-t border-(--border-subtle) mt-0">
                     <div className="pt-3 space-y-2">
                         {/* Completeness meter */}
-                        <div className="flex items-center justify-between text-xs">
-                            <span className="text-[var(--text-muted)]">Data Completeness</span>
+                        <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-[0.1em]">
+                            <span className="text-(--text-muted)">Data Completeness</span>
                             <span className={cn("font-medium", config.textColor)}>
                                 {dataQuality.completeness.toFixed(1)}%
                             </span>
                         </div>
-                        <div className="h-1.5 rounded-full bg-[var(--bg-secondary)] overflow-hidden">
+                        <div className="h-1.5 rounded-none-none bg-(--bg-secondary) overflow-hidden">
                             <div
                                 className={cn(
-                                    "h-full rounded-full transition-all",
-                                    dataQuality.completeness >= 95 ? "bg-[var(--accent-success)]" :
-                                        dataQuality.completeness >= 80 ? "bg-[var(--accent-warning)]" :
-                                            "bg-[var(--accent-danger)]"
+                                    "h-full rounded-none-none transition-all",
+                                    dataQuality.completeness >= 95 ? "bg-(--accent-success)" :
+                                        dataQuality.completeness >= 80 ? "bg-(--accent-warning)" :
+                                            "bg-(--accent-danger)"
                                 )}
                                 style={{ width: `${Math.min(dataQuality.completeness, 100)}%` }}
                             />
@@ -123,14 +123,14 @@ export function DataQualityIndicator({ className, showDetails = false }: DataQua
                         {/* Missing values breakdown */}
                         {Object.entries(dataQuality.missingValues).filter(([_, count]) => count > 0).length > 0 && (
                             <div className="mt-3">
-                                <p className="text-xs text-[var(--text-muted)] mb-1.5">Interpolated Fields:</p>
+                                <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted) mb-1.5">Interpolated Fields:</p>
                                 <div className="flex flex-wrap gap-1.5">
                                     {Object.entries(dataQuality.missingValues)
                                         .filter(([_, count]) => count > 0)
                                         .map(([field, count]) => (
                                             <span
                                                 key={field}
-                                                className="px-2 py-0.5 rounded-full text-[10px] bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
+                                                className="px-2 py-0.5 rounded-none-none text-[10px] bg-(--bg-secondary) text-(--text-secondary)"
                                             >
                                                 {field}: {count}
                                             </span>
@@ -142,7 +142,7 @@ export function DataQualityIndicator({ className, showDetails = false }: DataQua
 
                         {/* Irregular intervals */}
                         {dataQuality.irregularIntervals > 0 && (
-                            <p className="text-xs text-[var(--text-muted)]">
+                            <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">
                                 {dataQuality.irregularIntervals} irregular time intervals detected
                             </p>
                         )}
@@ -167,12 +167,12 @@ export function DataQualityBadge({ className }: { className?: string }) {
 
     return (
         <div className={cn(
-            "flex items-center gap-1.5 px-2 py-1 rounded-lg",
+            "flex items-center gap-1.5 px-2 py-1 rounded-none-none",
             config.bgColor,
             className
         )}>
             <Icon className={cn("w-3 h-3", config.iconColor)} />
-            <span className="text-xs text-[var(--text-secondary)]">
+            <span className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-secondary)">
                 {dataQuality.completeness.toFixed(0)}% complete
             </span>
         </div>

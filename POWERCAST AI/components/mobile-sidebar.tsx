@@ -12,7 +12,7 @@ export function MobileSidebar() {
       {/* Mobile Menu Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="md:hidden fixed top-4 left-4 z-50 p-2 bg-primary text-white rounded-lg"
+        className="md:hidden fixed top-4 left-4 z-50 p-2 bg-primary text-white rounded-none-none"
       >
         {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
       </button>

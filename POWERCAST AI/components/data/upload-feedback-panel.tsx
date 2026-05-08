@@ -23,12 +23,12 @@ const PIPELINE_CONFIG: Record<PipelineType, { label: string; icon: typeof GitBra
     'training': {
         label: 'Training Pipeline',
         icon: Sparkles,
-        color: 'text-[var(--accent-primary)]'
+        color: 'text-(--accent-primary)'
     },
     'forecast': {
         label: 'Forecast Pipeline',
         icon: CheckCircle,
-        color: 'text-[var(--accent-success)]'
+        color: 'text-(--accent-success)'
     }
 }
 
@@ -43,25 +43,25 @@ export function UploadFeedbackPanel({ className }: UploadFeedbackPanelProps) {
 
     return (
         <div className={cn(
-            "p-4 rounded-xl border transition-all animate-fade-in",
+            "p-4 rounded-none-none border transition-all animate-fade-in",
             isNewRegion
-                ? "bg-[var(--accent-primary)]/5 border-[var(--accent-primary)]/20"
-                : "bg-[var(--accent-success)]/5 border-[var(--accent-success)]/20",
+                ? "bg-(--accent-primary)/5 border-(--accent-primary)/20"
+                : "bg-(--accent-success)/5 border-(--accent-success)/20",
             className
         )}>
             {/* Header message */}
             <div className="flex items-center gap-2 mb-3">
                 {isNewRegion ? (
                     <>
-                        <Sparkles className="w-4 h-4 text-[var(--accent-primary)]" />
-                        <span className="text-sm font-medium text-[var(--text-primary)]">
+                        <Sparkles className="w-4 h-4 text-(--accent-primary)" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-primary)">
                             New region detected. Preparing AI training environment.
                         </span>
                     </>
                 ) : (
                     <>
-                        <CheckCircle className="w-4 h-4 text-[var(--accent-success)]" />
-                        <span className="text-sm font-medium text-[var(--text-primary)]">
+                        <CheckCircle className="w-4 h-4 text-(--accent-success)" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-primary)">
                             Region recognized. Running forecast using existing model.
                         </span>
                     </>
@@ -71,33 +71,33 @@ export function UploadFeedbackPanel({ className }: UploadFeedbackPanelProps) {
             {/* Feedback fields */}
             <div className="grid grid-cols-3 gap-3">
                 {/* Detected Region */}
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-[var(--bg-secondary)]">
-                    <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                <div className="flex items-center gap-2 p-2 rounded-none-none bg-(--bg-secondary)">
+                    <MapPin className="w-3.5 h-3.5 text-(--text-muted)" />
                     <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Region</p>
-                        <p className="text-xs font-medium text-[var(--text-primary)] truncate">
+                        <p className="text-[10px] uppercase tracking-wider text-(--text-muted)">Region</p>
+                        <p className="text-[9px] font-black uppercase tracking-[0.1em] font-medium text-(--text-primary) truncate">
                             {activeRegion?.name ?? detectedRegionCode ?? 'Unknown'}
                         </p>
                     </div>
                 </div>
 
                 {/* Mapped Timezone */}
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-[var(--bg-secondary)]">
-                    <Clock className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                <div className="flex items-center gap-2 p-2 rounded-none-none bg-(--bg-secondary)">
+                    <Clock className="w-3.5 h-3.5 text-(--text-muted)" />
                     <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Timezone</p>
-                        <p className="text-xs font-medium text-[var(--text-primary)]">
+                        <p className="text-[10px] uppercase tracking-wider text-(--text-muted)">Timezone</p>
+                        <p className="text-[9px] font-black uppercase tracking-[0.1em] font-medium text-(--text-primary)">
                             {mappedTimezone === 'Asia/Kolkata' ? 'IST (UTC+5:30)' : mappedTimezone}
                         </p>
                     </div>
                 </div>
 
                 {/* Pipeline Selected */}
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-[var(--bg-secondary)]">
+                <div className="flex items-center gap-2 p-2 rounded-none-none bg-(--bg-secondary)">
                     <PipelineIcon className={cn("w-3.5 h-3.5", pipelineConfig.color)} />
                     <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Pipeline</p>
-                        <p className={cn("text-xs font-medium", pipelineConfig.color)}>
+                        <p className="text-[10px] uppercase tracking-wider text-(--text-muted)">Pipeline</p>
+                        <p className={cn("text-[9px] font-black uppercase tracking-[0.1em] font-medium", pipelineConfig.color)}>
                             {pipelineConfig.label}
                         </p>
                     </div>

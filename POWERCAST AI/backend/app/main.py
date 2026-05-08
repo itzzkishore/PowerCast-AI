@@ -4,6 +4,9 @@ Main application entry point
 """
 
 from fastapi import FastAPI, Request
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.middleware import SlowAPIMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -24,17 +27,41 @@ from app.api import (
     data,
     optimization,
 )
-from app.core.config import settings
+
+# Rate limiting configuration
+limiter = Limiter(key_func=get_remote_address, default_limits=[f"{settings.rate_limit_requests}/{settings.rate_limit_period}s"])
+
 from app.services.data_service import DataServiceSingleton
 from app.services.ml_inference import get_ml_service
 from app.services.external_apis import get_weather_service, get_grid_service
 
 # Configure logging
-logging.basicConfig(
-    level=getattr(logging, settings.log_level.upper()),
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-)
-logger = logging.getLogger(__name__)
+if settings.log_format == "json":
+    import json
+    class JSONFormatter(logging.Formatter):
+        def format(self, record):
+            log_data = {
+                "timestamp": self.formatTime(record),
+                "level": record.levelname,
+                "name": record.name,
+                "message": record.getMessage(),
+            }
+            if record.exc_info:
+                log_data["exception"] = self.formatException(record.exc_info)
+            return json.dumps(log_data)
+    
+    handler = logging.StreamHandler()
+    handler.setFormatter(JSONFormatter())
+    root_logger = logging.getLogger()
+    root_logger.setLevel(getattr(logging, settings.log_level.upper()))
+    root_logger.addHandler(handler)
+    logger = logging.getLogger(__name__)
+else:
+    logging.basicConfig(
+        level=getattr(logging, settings.log_level.upper()),
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    )
+    logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -45,6 +72,14 @@ async def lifespan(app: FastAPI):
     logger.info("Starting Powercast AI Backend...")
     logger.info(f"Environment: {settings.environment}")
     logger.info(f"Debug mode: {settings.debug}")
+
+    # Validate required environment variables for production
+    validation_errors = settings.validate_required_for_production()
+    if validation_errors:
+        for error in validation_errors:
+            logger.warning(f"Configuration: {error}")
+        if settings.environment == 'production':
+            logger.error("Production mode requires proper configuration. Please fix the issues above.")
 
     # Initialize services
     DataServiceSingleton.initialize()
@@ -82,6 +117,7 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down Powercast AI Backend...")
 
 
+
 app = FastAPI(
     title=settings.api_title,
     description="Intelligent Grid Forecasting & Optimization Platform",
@@ -90,6 +126,11 @@ app = FastAPI(
     docs_url="/docs" if settings.debug else None,
     redoc_url="/redoc" if settings.debug else None,
 )
+
+# Attach rate limiter to app
+app.state.limiter = limiter
+app.add_exception_handler(429, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
 
 
 # Error handling middleware

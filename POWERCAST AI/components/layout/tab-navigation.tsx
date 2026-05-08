@@ -4,10 +4,13 @@ import { cn } from "@/lib/utils"
 import { 
   LayoutDashboard, 
   TrendingUp, 
-  Sparkles
+  Sparkles,
+  ShieldCheck,
+  Activity,
+  Terminal
 } from "lucide-react"
 
-export type TabId = "dashboard" | "forecasts" | "optimize"
+export type TabId = "command-center" | "dashboard" | "forecasts" | "optimize"
 
 interface TabNavigationProps {
   activeTab: TabId
@@ -15,16 +18,17 @@ interface TabNavigationProps {
 }
 
 const TABS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "forecasts", label: "Forecasts", icon: TrendingUp },
-  { id: "optimize", label: "Optimize", icon: Sparkles },
+  { id: "command-center", label: "COMMAND_CORE", icon: ShieldCheck },
+  { id: "dashboard", label: "ASSET_MATRIX", icon: LayoutDashboard },
+  { id: "forecasts", label: "INFERENCE_LIVE", icon: TrendingUp },
+  { id: "optimize", label: "GRID_ADVISOR", icon: Sparkles },
 ]
 
 export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
   return (
-    <nav className="sticky top-16 z-40 bg-[var(--background)] border-b border-[var(--border-default)] px-4 md:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center gap-1 py-2 overflow-x-auto scrollbar-hide">
+    <nav className="sticky top-16 z-40 bg-(--background) border-b border-(--border-default)">
+      <div className="max-w-7xl mx-auto px-4 md:px-8">
+        <div className="flex items-center gap-0 overflow-x-auto scrollbar-hide">
           {TABS.map((tab) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
@@ -34,27 +38,42 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
                 className={cn(
-                  "flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200",
+                  "relative flex items-center gap-2.5 px-6 py-4 text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap transition-all group",
                   isActive
-                    ? "neu-pressed text-[var(--accent-primary)]"
-                    : "neu-flat text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:scale-[1.02] active:scale-[0.98]"
+                    ? "text-(--accent-primary) bg-(--surface-elevated)"
+                    : "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--surface-elevated)/50"
                 )}
               >
-                <Icon className="w-4 h-4" />
-                <span className="hidden xs:inline sm:inline">{tab.label}</span>
+                <Icon className={cn("w-3.5 h-3.5 transition-transform", isActive && "scale-110")} />
+                <span>{tab.label}</span>
+                
+                {/* Active Indicator Line */}
+                {isActive && (
+                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-(--accent-primary) shadow-[0_0_10px_var(--accent-primary)]" />
+                )}
               </button>
             )
           })}
+          
+          <div className="ml-auto flex items-center gap-4 border-l border-(--border-default) pl-6 text-[9px] font-black text-(--text-muted) uppercase tracking-tighter">
+             <div className="flex items-center gap-2">
+                <Terminal className="w-3 h-3" /> 
+                <span className="opacity-60">LINK_SECURE</span>
+             </div>
+             <div className="flex items-center gap-2">
+                <Activity className="w-3 h-3 text-(--grid-nominal)" />
+                <span className="text-(--grid-nominal)">TX_ACTIVE</span>
+             </div>
+          </div>
         </div>
       </div>
     </nav>
   )
 }
 
-// Mobile bottom navigation alternative
 export function MobileBottomNav({ activeTab, onTabChange }: TabNavigationProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[var(--surface)] border-t border-[var(--border-default)] px-2 py-2 md:hidden safe-area-pb">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-(--surface-glass) backdrop-blur-xl border-t border-(--border-default) px-2 py-2 md:hidden safe-area-pb">
       <div className="flex items-center justify-around">
         {TABS.map((tab) => {
           const Icon = tab.icon
@@ -65,14 +84,14 @@ export function MobileBottomNav({ activeTab, onTabChange }: TabNavigationProps) 
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                "flex flex-col items-center gap-1 px-3 py-2 rounded-xl transition-all",
+                "flex flex-col items-center gap-1 px-3 py-1.5 transition-all",
                 isActive
-                  ? "text-[var(--accent-primary)]"
-                  : "text-[var(--text-muted)]"
+                  ? "text-(--accent-primary)"
+                  : "text-(--text-muted)"
               )}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium">{tab.label}</span>
+              <Icon className="w-4 h-4" />
+              <span className="text-[8px] font-black uppercase tracking-tighter">{tab.label.split('_')[0]}</span>
             </button>
           )
         })}
@@ -80,3 +99,4 @@ export function MobileBottomNav({ activeTab, onTabChange }: TabNavigationProps) 
     </nav>
   )
 }
+

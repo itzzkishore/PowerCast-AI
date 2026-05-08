@@ -106,42 +106,42 @@ export function ScadaConnector() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Server className="w-5 h-5 text-[var(--accent-primary)]" />
-            <h3 className="font-bold text-[var(--text-primary)]">SCADA / OPC UA Connector</h3>
+            <Server className="w-5 h-5 text-(--accent-primary)" />
+            <h3 className="font-bold text-(--text-primary)">SCADA / OPC UA Connector</h3>
           </div>
           <div className="flex items-center gap-2">
             <div className={cn(
-              "flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium",
+              "flex items-center gap-1.5 px-2 py-1 rounded-none-none text-[9px] font-black uppercase tracking-[0.1em] font-medium",
               status.connected 
-                ? "bg-[var(--accent-success)]/10 text-[var(--accent-success)]"
-                : "bg-[var(--text-muted)]/10 text-[var(--text-muted)]"
+                ? "bg-(--accent-success)/10 text-(--accent-success)"
+                : "bg-(--text-muted)/10 text-(--text-muted)"
             )}>
               {status.connected ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
               {status.connected ? "Connected" : "Disconnected"}
             </div>
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-1.5 rounded-lg hover:bg-[var(--background-secondary)] transition-colors"
+              className="p-1.5 rounded-none-none hover:bg-(--background-secondary) transition-colors"
             >
-              <Settings2 className="w-4 h-4 text-[var(--text-muted)]" />
+              <Settings2 className="w-4 h-4 text-(--text-muted)" />
             </button>
           </div>
         </div>
 
         {/* Connection Status Summary */}
         {status.connected && (
-          <div className="grid grid-cols-3 gap-2 text-xs">
-            <div className="p-2 rounded-lg bg-[var(--background-secondary)]">
-              <p className="text-[var(--text-muted)]">Nodes</p>
-              <p className="font-semibold text-[var(--text-primary)]">{status.nodeCount}</p>
+          <div className="grid grid-cols-3 gap-2 text-[9px] font-black uppercase tracking-[0.1em]">
+            <div className="p-2 rounded-none-none bg-(--background-secondary)">
+              <p className="text-(--text-muted)">Nodes</p>
+              <p className="font-semibold text-(--text-primary)">{status.nodeCount}</p>
             </div>
-            <div className="p-2 rounded-lg bg-[var(--background-secondary)]">
-              <p className="text-[var(--text-muted)]">Polling</p>
-              <p className="font-semibold text-[var(--text-primary)]">{config.pollingInterval}s</p>
+            <div className="p-2 rounded-none-none bg-(--background-secondary)">
+              <p className="text-(--text-muted)">Polling</p>
+              <p className="font-semibold text-(--text-primary)">{config.pollingInterval}s</p>
             </div>
-            <div className="p-2 rounded-lg bg-[var(--background-secondary)]">
-              <p className="text-[var(--text-muted)]">Last Poll</p>
-              <p className="font-semibold text-[var(--text-primary)]">
+            <div className="p-2 rounded-none-none bg-(--background-secondary)">
+              <p className="text-(--text-muted)">Last Poll</p>
+              <p className="font-semibold text-(--text-primary)">
                 {status.lastPoll 
                   ? new Date(status.lastPoll).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                   : "—"
@@ -153,7 +153,7 @@ export function ScadaConnector() {
 
         {/* Error Display */}
         {status.error && (
-          <div className="flex items-center gap-2 p-2 rounded-lg bg-[var(--accent-danger)]/10 text-xs text-[var(--accent-danger)]">
+          <div className="flex items-center gap-2 p-2 rounded-none-none bg-(--accent-danger)/10 text-[9px] font-black uppercase tracking-[0.1em] text-(--accent-danger)">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{status.error}</span>
           </div>
@@ -164,26 +164,26 @@ export function ScadaConnector() {
           "grid transition-all duration-300 ease-in-out overflow-hidden",
           isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         )}>
-          <div className="min-h-0 space-y-3 pt-2 border-t border-[var(--border-default)]">
+          <div className="min-h-0 space-y-3 pt-2 border-t border-(--border-default)">
             {/* Endpoint Configuration */}
             <div className="grid grid-cols-3 gap-2">
               <div className="col-span-2 space-y-1">
-                <label className="text-xs text-[var(--text-muted)]">OPC UA Endpoint</label>
+                <label className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">OPC UA Endpoint</label>
                 <input
                   type="text"
                   value={config.endpoint}
                   onChange={(e) => updateConfig({ endpoint: e.target.value })}
                   placeholder="opc.tcp://192.168.1.100"
-                  className="w-full px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] bg-transparent focus:outline-none"
+                  className="w-full px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) placeholder:text-(--text-subtle) bg-transparent focus:outline-none"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-[var(--text-muted)]">Port</label>
+                <label className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">Port</label>
                 <input
                   type="number"
                   value={config.port}
                   onChange={(e) => updateConfig({ port: parseInt(e.target.value) || 4840 })}
-                  className="w-full px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] bg-transparent focus:outline-none"
+                  className="w-full px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) bg-transparent focus:outline-none"
                 />
               </div>
             </div>
@@ -191,13 +191,13 @@ export function ScadaConnector() {
             {/* Security Configuration */}
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-xs text-[var(--text-muted)] flex items-center gap-1">
+                <label className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted) flex items-center gap-1">
                   <Shield className="w-3 h-3" /> Security Mode
                 </label>
                 <select
                   value={config.securityMode}
                   onChange={(e) => updateConfig({ securityMode: e.target.value as ScadaConfig["securityMode"] })}
-                  className="w-full px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] bg-transparent focus:outline-none"
+                  className="w-full px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) bg-transparent focus:outline-none"
                 >
                   <option value="None">None</option>
                   <option value="Sign">Sign</option>
@@ -205,11 +205,11 @@ export function ScadaConnector() {
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-[var(--text-muted)]">Security Policy</label>
+                <label className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">Security Policy</label>
                 <select
                   value={config.securityPolicy}
                   onChange={(e) => updateConfig({ securityPolicy: e.target.value as ScadaConfig["securityPolicy"] })}
-                  className="w-full px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] bg-transparent focus:outline-none"
+                  className="w-full px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) bg-transparent focus:outline-none"
                 >
                   <option value="None">None</option>
                   <option value="Basic256">Basic256</option>
@@ -221,29 +221,29 @@ export function ScadaConnector() {
             {/* Authentication */}
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-xs text-[var(--text-muted)]">Username (optional)</label>
+                <label className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">Username (optional)</label>
                 <input
                   type="text"
                   value={config.username}
                   onChange={(e) => updateConfig({ username: e.target.value })}
                   placeholder="admin"
-                  className="w-full px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] bg-transparent focus:outline-none"
+                  className="w-full px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) placeholder:text-(--text-subtle) bg-transparent focus:outline-none"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-[var(--text-muted)]">Password</label>
+                <label className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">Password</label>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
                     value={config.password}
                     onChange={(e) => updateConfig({ password: e.target.value })}
                     placeholder="••••••••"
-                    className="w-full px-3 py-2 pr-8 neu-inset rounded-lg text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] bg-transparent focus:outline-none"
+                    className="w-full px-3 py-2 pr-8 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) placeholder:text-(--text-subtle) bg-transparent focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-(--text-muted) hover:text-(--text-primary)"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -253,7 +253,7 @@ export function ScadaConnector() {
 
             {/* Polling Interval */}
             <div className="space-y-1">
-              <label className="text-xs text-[var(--text-muted)] flex items-center gap-1">
+              <label className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted) flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Polling Interval (seconds)
               </label>
               <input
@@ -262,7 +262,7 @@ export function ScadaConnector() {
                 onChange={(e) => updateConfig({ pollingInterval: Math.max(5, parseInt(e.target.value) || 30) })}
                 min={5}
                 max={300}
-                className="w-full px-3 py-2 neu-inset rounded-lg text-sm text-[var(--text-primary)] bg-transparent focus:outline-none"
+                className="w-full px-3 py-2 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) bg-transparent focus:outline-none"
               />
             </div>
 

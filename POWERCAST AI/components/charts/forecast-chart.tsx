@@ -39,18 +39,18 @@ function CustomTooltip({ active, payload, label }: any) {
   const data = payload[0]?.payload
 
   return (
-    <div className="neu-raised p-3 rounded-xl bg-[var(--surface)] min-w-[140px]">
-      <p className="text-xs text-[var(--text-muted)] mb-2">{label}</p>
+    <div className="neu-raised p-3 rounded-none-none bg-(--surface) min-w-[140px]">
+      <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted) mb-2">{label}</p>
       <div className="space-y-1">
         <div className="flex justify-between gap-4">
-          <span className="text-xs text-[var(--text-secondary)]">Forecast</span>
-          <span className="text-sm font-semibold text-[var(--text-primary)]">
+          <span className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-secondary)">Forecast</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] font-semibold text-(--text-primary)">
             {(data.output_mw ?? data.value ?? data.q50 ?? 0).toFixed(0)} MW
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-xs text-[var(--text-muted)]">Q10-Q90</span>
-          <span className="text-xs text-[var(--text-muted)]">
+          <span className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">Q10-Q90</span>
+          <span className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">
             {(data.q10 ?? 0).toFixed(0)} - {(data.q90 ?? 0).toFixed(0)}
           </span>
         </div>
@@ -120,7 +120,7 @@ export function ForecastChart({
 
   if (!data || data.length === 0) {
     return (
-      <div className="w-full flex items-center justify-center text-[var(--text-muted)]" style={{ height }}>
+      <div className="w-full flex items-center justify-center text-(--text-muted)" style={{ height }}>
         No forecast data available
       </div>
     )
@@ -129,7 +129,7 @@ export function ForecastChart({
   return (
     <div className="w-full">
       {title && (
-        <h4 className="text-sm font-medium text-[var(--text-primary)] mb-3">
+        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-primary) mb-3">
           {title}
         </h4>
       )}
@@ -233,10 +233,10 @@ export function ForecastChart({
       {/* Data point count indicator for large datasets */}
       {shouldShowBrush && (
         <div className="flex items-center justify-between mt-2 px-1">
-          <span className="text-[10px] text-[var(--text-muted)]">
+          <span className="text-[10px] text-(--text-muted)">
             {chartData.length.toLocaleString()} data points
           </span>
-          <span className="text-[10px] text-[var(--text-muted)]">
+          <span className="text-[10px] text-(--text-muted)">
             Drag handles to scroll
           </span>
         </div>

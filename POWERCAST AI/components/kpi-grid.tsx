@@ -63,12 +63,12 @@ export function KPIGrid({ portfolio }: KPIGridProps) {
         <Card key={idx} className="p-4 hover:shadow-lg transition">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-muted-foreground mb-1">{kpi.label}</p>
-              <p className="text-2xl font-bold text-primary">{kpi.value}</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-1">{kpi.label}</p>
+              <p className="text-xl data-mono font-bold text-primary">{kpi.value}</p>
             </div>
             <div className={`${kpi.color}`}>{kpi.icon}</div>
           </div>
-          <div className="mt-2 text-xs text-muted-foreground">
+          <div className="mt-2 text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">
             Trend: {kpi.trend === "up" ? "↗" : kpi.trend === "down" ? "↘" : "→"} {kpi.trend}
           </div>
         </Card>

@@ -1,20 +1,7 @@
 "use client"
 
-/**
- * System Intelligence Status - Unified Status Panel
- * 
- * Combined panel showing:
- * - Active model and region
- * - Timezone alignment
- * - Data quality health
- * - Model last trained date
- * 
- * Replaces implicit single-model assumption with explicit model visibility.
- */
-
-import { Brain, MapPin, Clock, Database, Sparkles, RefreshCw } from "lucide-react"
-import { NeuCard } from "@/components/ui/neu-card"
-import { useModelStore, formatLastTrained, MODEL_STATUS_MESSAGES, DATA_QUALITY_MESSAGES } from "@/lib/store/model-store"
+import { Brain, MapPin, Clock, Database, Sparkles, RefreshCw, Cpu, Activity, ShieldCheck } from "lucide-react"
+import { useModelStore, formatLastTrained, MODEL_STATUS_MESSAGES } from "@/lib/store/model-store"
 import { cn } from "@/lib/utils"
 
 interface SystemIntelligenceStatusProps {
@@ -25,162 +12,138 @@ interface SystemIntelligenceStatusProps {
 export function SystemIntelligenceStatus({ className, compact = false }: SystemIntelligenceStatusProps) {
     const { activeRegion, modelStatus, dataQuality } = useModelStore()
 
-    // Compact version for inline display
     if (compact) {
         return (
-            <div className={cn("flex items-center gap-3", className)}>
-                {/* Model Status */}
-                <div className="flex items-center gap-1.5 text-xs">
-                    <Brain className={cn(
-                        "w-3.5 h-3.5",
-                        modelStatus === 'loaded' ? "text-[var(--accent-success)]" :
-                            modelStatus === 'loading' ? "text-[var(--accent-warning)] animate-pulse" :
-                                "text-[var(--text-muted)]"
+            <div className={cn("flex items-center gap-4 px-3 py-1.5 border border-(--border-default) bg-(--surface-elevated)", className)}>
+                <div className="flex items-center gap-2">
+                    <Cpu className={cn(
+                        "w-3 h-3",
+                        modelStatus === 'loaded' ? "text-(--accent-success)" : "text-(--text-muted)"
                     )} />
-                    <span className="text-[var(--text-secondary)]">
-                        {activeRegion?.name ?? 'No model'}
+                    <span className="text-[9px] font-black uppercase tracking-widest text-(--text-primary)">
+                        {activeRegion?.name ?? 'NULL_NODE'}
                     </span>
                 </div>
-
-                {/* Separator */}
-                <div className="w-px h-4 bg-[var(--border-subtle)]" />
-
-                {/* Timezone */}
-                <div className="flex items-center gap-1.5 text-xs">
-                    <Clock className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                    <span className="text-[var(--text-secondary)]">
-                        {activeRegion?.timezone === 'Asia/Kolkata' ? 'IST' : activeRegion?.timezone ?? 'UTC'}
+                <div className="w-px h-3 bg-(--border-default)" />
+                <div className="flex items-center gap-2">
+                    <ShieldCheck className={cn(
+                        "w-3 h-3",
+                        dataQuality.status === 'clean' ? "text-(--accent-success)" : "text-(--accent-warning)"
+                    )} />
+                    <span className="text-[9px] font-black text-(--text-primary) data-mono">
+                        {dataQuality.completeness.toFixed(0)}%_INTEGRITY
                     </span>
                 </div>
-
-                {/* Data Quality */}
-                {dataQuality.status !== 'unknown' && (
-                    <>
-                        <div className="w-px h-4 bg-[var(--border-subtle)]" />
-                        <div className="flex items-center gap-1.5 text-xs">
-                            <Database className={cn(
-                                "w-3.5 h-3.5",
-                                dataQuality.status === 'clean' ? "text-[var(--accent-success)]" :
-                                    dataQuality.status === 'minor_gaps_fixed' ? "text-[var(--accent-primary)]" :
-                                        "text-[var(--accent-danger)]"
-                            )} />
-                            <span className="text-[var(--text-secondary)]">
-                                {dataQuality.completeness.toFixed(0)}%
-                            </span>
-                        </div>
-                    </>
-                )}
             </div>
         )
     }
 
-    // Full card version
     return (
-        <NeuCard variant="flat" padding="md" className={cn("", className)}>
-            <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-4 h-4 text-[var(--accent-primary)]" />
-                <span className="font-semibold text-sm text-[var(--text-primary)]">System Intelligence</span>
+        <div className={cn("glass-panel border border-(--border-default) p-6", className)}>
+            <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                    <Brain className="w-5 h-5 text-(--accent-primary)" />
+                    <h3 className="text-[10px] font-black text-(--text-primary) uppercase tracking-[0.2em]">INTEL_CORE_DIAGNOSTICS</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className={cn(
+                        "px-2 py-0.5 text-[8px] font-black uppercase tracking-widest border",
+                        modelStatus === 'loaded' ? "border-(--accent-success) text-(--accent-success)" : "border-(--accent-warning) text-(--accent-warning)"
+                    )}>
+                        {modelStatus.toUpperCase()}
+                    </div>
+                </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Active Model */}
-                <div className="p-3 rounded-xl bg-[var(--bg-secondary)]">
-                    <div className="flex items-center gap-2 mb-2">
-                        <Brain className={cn(
-                            "w-4 h-4",
-                            modelStatus === 'loaded' ? "text-[var(--accent-success)]" :
-                                modelStatus === 'loading' ? "text-[var(--accent-warning)] animate-pulse" :
-                                    modelStatus === 'not_found' ? "text-[var(--accent-primary)]" :
-                                        "text-[var(--text-muted)]"
+                <div className="border border-(--border-default) bg-(--surface-elevated) p-4 hover:border-(--accent-primary) transition-all group">
+                    <div className="flex items-center gap-2 mb-3">
+                        <Cpu className={cn(
+                            "w-3.5 h-3.5",
+                            modelStatus === 'loaded' ? "text-(--accent-success)" : "text-(--text-muted)"
                         )} />
-                        <span className="text-xs uppercase tracking-wider text-[var(--text-muted)]">Model</span>
+                        <span className="text-[8px] font-black text-(--text-muted) uppercase tracking-widest">NEURAL_MODEL</span>
                     </div>
-                    <p className="text-sm font-medium text-[var(--text-primary)] truncate">
-                        {activeRegion?.name ?? MODEL_STATUS_MESSAGES[modelStatus]}
+                    <p className="text-[10px] font-black text-(--text-primary) uppercase truncate tracking-tighter">
+                        {activeRegion?.name ?? "AWAITING_SELECTION"}
                     </p>
                     {activeRegion?.lastTrained && (
-                        <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                            Trained: {formatLastTrained(activeRegion.lastTrained)}
+                        <p className="text-[8px] text-(--text-muted) font-black uppercase mt-1 tracking-tighter">
+                            SYNC: {formatLastTrained(activeRegion.lastTrained)}
                         </p>
                     )}
                 </div>
 
                 {/* Region & Timezone */}
-                <div className="p-3 rounded-xl bg-[var(--bg-secondary)]">
-                    <div className="flex items-center gap-2 mb-2">
-                        <MapPin className="w-4 h-4 text-[var(--text-muted)]" />
-                        <span className="text-xs uppercase tracking-wider text-[var(--text-muted)]">Region</span>
+                <div className="border border-(--border-default) bg-(--surface-elevated) p-4 hover:border-(--accent-primary) transition-all">
+                    <div className="flex items-center gap-2 mb-3">
+                        <MapPin className="w-3.5 h-3.5 text-(--text-muted)" />
+                        <span className="text-[8px] font-black text-(--text-muted) uppercase tracking-widest">DEPLOY_REGION</span>
                     </div>
-                    <p className="text-sm font-medium text-[var(--text-primary)]">
-                        {activeRegion?.code ?? 'Not selected'}
+                    <p className="text-[10px] font-black text-(--text-primary) uppercase tracking-widest">
+                        {activeRegion?.code ?? 'N/A'}
                     </p>
-                    <div className="flex items-center gap-1 mt-0.5">
-                        <Clock className="w-3 h-3 text-[var(--text-muted)]" />
-                        <span className="text-xs text-[var(--text-muted)]">
-                            {activeRegion?.timezone ?? 'Asia/Kolkata'}
+                    <div className="flex items-center gap-1.5 mt-1">
+                        <Clock className="w-3 h-3 text-(--text-muted)" />
+                        <span className="text-[8px] font-black text-(--text-muted) uppercase">
+                            {activeRegion?.timezone ?? 'UTC'}
                         </span>
                     </div>
                 </div>
 
                 {/* Data Quality */}
-                <div className="p-3 rounded-xl bg-[var(--bg-secondary)]">
-                    <div className="flex items-center gap-2 mb-2">
+                <div className="border border-(--border-default) bg-(--surface-elevated) p-4 hover:border-(--accent-primary) transition-all">
+                    <div className="flex items-center gap-2 mb-3">
                         <Database className={cn(
-                            "w-4 h-4",
-                            dataQuality.status === 'clean' ? "text-[var(--accent-success)]" :
-                                dataQuality.status === 'minor_gaps_fixed' ? "text-[var(--accent-primary)]" :
-                                    dataQuality.status === 'major_gaps_detected' ? "text-[var(--accent-danger)]" :
-                                        "text-[var(--text-muted)]"
+                            "w-3.5 h-3.5",
+                            dataQuality.status === 'clean' ? "text-(--accent-success)" : "text-(--accent-warning)"
                         )} />
-                        <span className="text-xs uppercase tracking-wider text-[var(--text-muted)]">Data Health</span>
+                        <span className="text-[8px] font-black text-(--text-muted) uppercase tracking-widest">TELEMETRY_HEALTH</span>
                     </div>
                     <p className={cn(
-                        "text-sm font-medium",
-                        dataQuality.status === 'clean' ? "text-[var(--accent-success)]" :
-                            dataQuality.status === 'minor_gaps_fixed' ? "text-[var(--text-primary)]" :
-                                dataQuality.status === 'major_gaps_detected' ? "text-[var(--accent-danger)]" :
-                                    "text-[var(--text-muted)]"
+                        "text-[10px] font-black uppercase tracking-widest",
+                        dataQuality.status === 'clean' ? "text-(--accent-success)" : "text-(--accent-warning)"
                     )}>
-                        {dataQuality.status === 'unknown' ? 'Awaiting data' :
-                            dataQuality.status === 'clean' ? 'Verified' :
-                                dataQuality.status === 'minor_gaps_fixed' ? 'Interpolated' :
-                                    'Needs attention'}
+                        {dataQuality.status === 'unknown' ? 'IDLE' :
+                            dataQuality.status === 'clean' ? 'VERIFIED' : 'GAPPED'}
                     </p>
                     {dataQuality.status !== 'unknown' && (
-                        <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                            {dataQuality.completeness.toFixed(1)}% complete
+                        <p className="text-[8px] text-(--text-muted) font-black data-mono mt-1">
+                            {dataQuality.completeness.toFixed(1)}%_INTEGRITY
                         </p>
                     )}
                 </div>
 
                 {/* Pipeline Status */}
-                <div className="p-3 rounded-xl bg-[var(--bg-secondary)]">
-                    <div className="flex items-center gap-2 mb-2">
+                <div className="border border-(--border-default) bg-(--surface-elevated) p-4 hover:border-(--accent-primary) transition-all">
+                    <div className="flex items-center gap-2 mb-3">
                         <RefreshCw className={cn(
-                            "w-4 h-4",
-                            modelStatus === 'loading' ? "text-[var(--accent-warning)] animate-spin" :
-                                modelStatus === 'loaded' ? "text-[var(--accent-success)]" :
-                                    "text-[var(--text-muted)]"
+                            "w-3.5 h-3.5",
+                            modelStatus === 'loading' ? "text-(--accent-warning) animate-spin" : "text-(--text-muted)"
                         )} />
-                        <span className="text-xs uppercase tracking-wider text-[var(--text-muted)]">Status</span>
+                        <span className="text-[8px] font-black text-(--text-muted) uppercase tracking-widest">PIPELINE_LINK</span>
                     </div>
-                    <p className={cn(
-                        "text-sm font-medium",
-                        modelStatus === 'loaded' ? "text-[var(--accent-success)]" :
-                            modelStatus === 'loading' ? "text-[var(--accent-warning)]" :
-                                modelStatus === 'not_found' ? "text-[var(--accent-primary)]" :
-                                    "text-[var(--text-muted)]"
-                    )}>
-                        {modelStatus === 'idle' ? 'Ready' :
-                            modelStatus === 'loading' ? 'Processing' :
-                                modelStatus === 'loaded' ? 'Active' :
-                                    'Preparing'}
-                    </p>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    <div className="flex items-center gap-2">
+                         <div className={cn(
+                             "w-1.5 h-1.5",
+                             modelStatus === 'loaded' ? "bg-(--accent-success) shadow-[0_0_5px_var(--accent-success)]" : "bg-(--text-muted)"
+                         )} />
+                        <p className={cn(
+                            "text-[10px] font-black uppercase tracking-widest",
+                            modelStatus === 'loaded' ? "text-(--accent-success)" : "text-(--text-muted)"
+                        )}>
+                            {modelStatus === 'idle' ? 'STANDBY' :
+                                modelStatus === 'loading' ? 'STREAMING' :
+                                    modelStatus === 'loaded' ? 'ACTIVE' : 'READY'}
+                        </p>
+                    </div>
+                    <p className="text-[8px] text-(--text-muted) font-black uppercase mt-1 tracking-tighter">
                         {MODEL_STATUS_MESSAGES[modelStatus].split('.')[0]}
                     </p>
                 </div>
             </div>
-        </NeuCard>
+        </div>
     )
 }
+

@@ -51,18 +51,18 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--neu-bg)]">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-(--neu-bg)">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-secondary)] shadow-lg">
+          <div className="p-3 rounded-none-none bg-gradient-to-br from-(--accent) to-(--accent-secondary) shadow-lg">
             <Zap className="w-8 h-8 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+            <h1 className="text-xl data-mono font-bold text-(--text-primary)">
               Powercast AI
             </h1>
-            <p className="text-sm text-[var(--text-tertiary)]">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-tertiary)">
               Grid Forecasting Platform
             </p>
           </div>
@@ -70,14 +70,14 @@ export function LoginForm() {
 
         {/* Login Card */}
         <NeuCard variant="raised" className="p-8">
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-6 text-center">
+          <h2 className="text-xl font-semibold text-(--text-primary) mb-6 text-center">
             Welcome Back
           </h2>
 
           {/* Demo Mode Notice */}
           {!isConfigured && (
-            <div className="mb-6 p-4 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/20">
-              <p className="text-sm text-[var(--accent)] text-center">
+            <div className="mb-6 p-4 rounded-none-none bg-(--accent)/10 border border-(--accent)/20">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--accent) text-center">
                 <strong>Demo Mode:</strong> Supabase not configured. Click sign in
                 to continue with demo account.
               </p>
@@ -86,9 +86,9 @@ export function LoginForm() {
 
           {/* Error Message */}
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3">
+            <div className="mb-6 p-4 rounded-none-none bg-red-500/10 border border-red-500/20 flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-              <p className="text-sm text-red-500">{error}</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-red-500">{error}</p>
             </div>
           )}
 
@@ -97,19 +97,19 @@ export function LoginForm() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
+                className="block text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-secondary) mb-2"
               >
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-(--text-tertiary)" />
                 <input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full pl-12 pr-4 py-3 rounded-xl neu-inset bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="w-full pl-12 pr-4 py-3 rounded-none-none bg-[var(--surface-elevated)] border border-[var(--border-default)] bg-transparent text-(--text-primary) placeholder:text-(--text-tertiary) focus:outline-none focus:ring-2 focus:ring-(--accent)/50"
                   required={isConfigured}
                 />
               </div>
@@ -119,25 +119,25 @@ export function LoginForm() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[var(--text-secondary)] mb-2"
+                className="block text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-secondary) mb-2"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-(--text-tertiary)" />
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-12 pr-12 py-3 rounded-xl neu-inset bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="w-full pl-12 pr-12 py-3 rounded-none-none bg-[var(--surface-elevated)] border border-[var(--border-default)] bg-transparent text-(--text-primary) placeholder:text-(--text-tertiary) focus:outline-none focus:ring-2 focus:ring-(--accent)/50"
                   required={isConfigured}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-(--text-tertiary) hover:text-(--text-secondary)"
                 >
                   {showPassword ? (
                     <EyeOff className="w-5 h-5" />
@@ -152,7 +152,7 @@ export function LoginForm() {
             <div className="flex justify-end">
               <Link
                 href="/forgot-password"
-                className="text-sm text-[var(--accent)] hover:underline"
+                className="text-[10px] font-black uppercase tracking-[0.2em] text-(--accent) hover:underline"
               >
                 Forgot password?
               </Link>
@@ -174,10 +174,10 @@ export function LoginForm() {
             <>
               <div className="relative my-8">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-[var(--neu-border)]"></div>
+                  <div className="w-full border-t border-(--neu-border)"></div>
                 </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-4 bg-[var(--neu-bg)] text-[var(--text-tertiary)]">
+                <div className="relative flex justify-center text-[10px] font-black uppercase tracking-[0.2em]">
+                  <span className="px-4 bg-(--neu-bg) text-(--text-tertiary)">
                     Or continue with
                   </span>
                 </div>
@@ -231,11 +231,11 @@ export function LoginForm() {
           )}
 
           {/* Sign Up Link */}
-          <p className="mt-8 text-center text-sm text-[var(--text-tertiary)]">
+          <p className="mt-8 text-center text-[10px] font-black uppercase tracking-[0.2em] text-(--text-tertiary)">
             Don't have an account?{" "}
             <Link
               href="/signup"
-              className="text-[var(--accent)] hover:underline font-medium"
+              className="text-(--accent) hover:underline font-medium"
             >
               Sign up
             </Link>

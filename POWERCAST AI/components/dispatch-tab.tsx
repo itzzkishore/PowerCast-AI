@@ -42,7 +42,7 @@ export function DispatchTab({ portfolio }: DispatchTabProps) {
       <Card className="p-6 bg-white border border-border">
         <h3 className="text-lg font-semibold text-primary mb-4">What-If Analysis</h3>
         <div>
-          <label className="text-sm font-medium text-foreground">PV Generation Drop: {pvDrop}%</label>
+          <label className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-foreground">PV Generation Drop: {pvDrop}%</label>
           <Slider
             value={[pvDrop]}
             onValueChange={(val) => setPvDrop(val[0])}
@@ -51,7 +51,7 @@ export function DispatchTab({ portfolio }: DispatchTabProps) {
             step={5}
             className="mt-2"
           />
-          <p className="text-xs text-muted-foreground mt-2">Instantly re-optimizes dispatch under this condition</p>
+          <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground mt-2">Instantly re-optimizes dispatch under this condition</p>
         </div>
       </Card>
 
@@ -72,9 +72,9 @@ export function DispatchTab({ portfolio }: DispatchTabProps) {
 
       {/* Portfolio Status */}
       <Card className="p-6 bg-white border border-border">
-        <h3 className="text-sm font-semibold text-primary mb-4">Live Portfolio Status</h3>
+        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] font-semibold text-primary mb-4">Live Portfolio Status</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-[10px] font-black uppercase tracking-[0.2em]">
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left py-2 px-2 font-semibold">Plant</th>
@@ -88,7 +88,7 @@ export function DispatchTab({ portfolio }: DispatchTabProps) {
               {portfolio.plants.map((plant) => (
                 <tr key={plant.id} className="border-b border-border">
                   <td className="py-2 px-2 font-medium">{plant.name}</td>
-                  <td className="text-center py-2 px-2 text-xs">{plant.type}</td>
+                  <td className="text-center py-2 px-2 text-[9px] font-black uppercase tracking-[0.1em]">{plant.type}</td>
                   <td className="text-center py-2 px-2 font-medium">{plant.output.toFixed(0)}</td>
                   <td className="text-center py-2 px-2">{plant.capacity}</td>
                   <td className="text-center py-2 px-2">{(plant.capacity - plant.output).toFixed(0)}</td>
@@ -105,13 +105,13 @@ export function DispatchTab({ portfolio }: DispatchTabProps) {
           <h3 className="text-lg font-semibold text-primary mb-4">Gemini Dispatch Recommendations</h3>
           <div className="space-y-3">
             {setpoints.map((sp) => (
-              <div key={sp.plantId} className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <div key={sp.plantId} className="p-3 bg-blue-50 rounded-none-none border border-blue-200">
                 <div className="flex items-start justify-between mb-1">
                   <h4 className="font-semibold text-foreground">{getPlantName(sp.plantId)}</h4>
                   <span className="text-lg font-bold text-primary">{sp.setpoint} MW</span>
                 </div>
-                <p className="text-sm text-muted-foreground">{sp.reason}</p>
-                <div className="mt-2 bg-white rounded h-2 overflow-hidden">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{sp.reason}</p>
+                <div className="mt-2 bg-white rounded-none h-2 overflow-hidden">
                   <div
                     className="bg-secondary h-full"
                     style={{
@@ -124,17 +124,17 @@ export function DispatchTab({ portfolio }: DispatchTabProps) {
           </div>
 
           {/* Summary */}
-          <div className="mt-6 p-4 bg-gray-50 rounded grid grid-cols-3 gap-4">
+          <div className="mt-6 p-4 bg-gray-50 rounded-none grid grid-cols-3 gap-4">
             <div>
-              <p className="text-xs text-muted-foreground">Total Output</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">Total Output</p>
               <p className="text-xl font-bold text-primary">{setpoints.reduce((s, sp) => s + sp.setpoint, 0)} MW</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Estimated Cost</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">Estimated Cost</p>
               <p className="text-xl font-bold text-primary">340 kCHF</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">CO₂ Emissions</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">CO₂ Emissions</p>
               <p className="text-xl font-bold text-secondary">48 tonnes</p>
             </div>
           </div>

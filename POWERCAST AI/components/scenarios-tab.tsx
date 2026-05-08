@@ -67,7 +67,7 @@ export function ScenariosTab({ portfolio }: ScenariosTabProps) {
             onClick={() => setSelectedScenario(scenario.id)}
           >
             <h4 className="font-semibold text-foreground mb-1">{scenario.name}</h4>
-            <p className="text-sm text-muted-foreground mb-3">{scenario.description}</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-3">{scenario.description}</p>
             <Button
               onClick={() => handleAnalyzeScenario(scenario.id)}
               disabled={loading && selectedScenario === scenario.id}
@@ -99,17 +99,17 @@ export function ScenariosTab({ portfolio }: ScenariosTabProps) {
 
                 {/* Impact Metrics */}
                 <div className="grid grid-cols-3 gap-3 mb-4">
-                  <div className="p-3 bg-white rounded border border-red-200">
-                    <p className="text-xs text-muted-foreground">Cost Impact</p>
-                    <p className="text-2xl font-bold text-red-600">+{scenarioResult.impacts.cost} kCHF</p>
+                  <div className="p-3 bg-white rounded-none border border-red-200">
+                    <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">Cost Impact</p>
+                    <p className="text-xl data-mono font-bold text-red-600">+{scenarioResult.impacts.cost} kCHF</p>
                   </div>
-                  <div className="p-3 bg-white rounded border border-red-200">
-                    <p className="text-xs text-muted-foreground">CO₂ Impact</p>
-                    <p className="text-2xl font-bold text-red-600">+{scenarioResult.impacts.co2} t</p>
+                  <div className="p-3 bg-white rounded-none border border-red-200">
+                    <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">CO₂ Impact</p>
+                    <p className="text-xl data-mono font-bold text-red-600">+{scenarioResult.impacts.co2} t</p>
                   </div>
-                  <div className="p-3 bg-white rounded border border-red-200">
-                    <p className="text-xs text-muted-foreground">Reserve Loss</p>
-                    <p className="text-2xl font-bold text-red-600">-{scenarioResult.impacts.reserve} MW</p>
+                  <div className="p-3 bg-white rounded-none border border-red-200">
+                    <p className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">Reserve Loss</p>
+                    <p className="text-xl data-mono font-bold text-red-600">-{scenarioResult.impacts.reserve} MW</p>
                   </div>
                 </div>
 
@@ -118,7 +118,7 @@ export function ScenariosTab({ portfolio }: ScenariosTabProps) {
                   <h4 className="font-semibold text-red-900 mb-2">Recommended Mitigations</h4>
                   <ul className="space-y-2">
                     {scenarioResult.mitigations.map((mitigation, idx) => (
-                      <li key={idx} className="text-sm text-red-800 flex items-start">
+                      <li key={idx} className="text-[10px] font-black uppercase tracking-[0.2em] text-red-800 flex items-start">
                         <span className="mr-2 font-bold">→</span>
                         {mitigation}
                       </li>
@@ -137,10 +137,10 @@ export function ScenariosTab({ portfolio }: ScenariosTabProps) {
                 (factor, idx) => (
                   <div key={idx}>
                     <div className="flex justify-between mb-1">
-                      <p className="text-sm font-medium text-foreground">{factor}</p>
-                      <p className="text-sm font-bold text-primary">{7 + idx}/10</p>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-foreground">{factor}</p>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] font-bold text-primary">{7 + idx}/10</p>
                     </div>
-                    <div className="bg-gray-200 rounded h-2 overflow-hidden">
+                    <div className="bg-gray-200 rounded-none h-2 overflow-hidden">
                       <div className="bg-secondary h-full" style={{ width: `${(7 + idx) * 10}%` }}></div>
                     </div>
                   </div>

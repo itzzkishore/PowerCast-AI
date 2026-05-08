@@ -3,7 +3,7 @@
 import { forwardRef } from "react"
 import { cn } from "@/lib/utils"
 
-export type NeuCardVariant = "raised" | "flat" | "inset" | "pressed"
+export type NeuCardVariant = "raised" | "flat" | "inset" | "pressed" | "terminal"
 
 interface NeuCardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: NeuCardVariant
@@ -14,15 +14,8 @@ interface NeuCardProps extends React.HTMLAttributes<HTMLDivElement> {
 const paddingClasses = {
   none: "",
   sm: "p-3",
-  md: "p-4",
-  lg: "p-6",
-}
-
-const variantClasses: Record<NeuCardVariant, string> = {
-  raised: "neu-raised",
-  flat: "neu-flat",
-  inset: "neu-inset",
-  pressed: "neu-pressed",
+  md: "p-6",
+  lg: "p-8",
 }
 
 export const NeuCard = forwardRef<HTMLDivElement, NeuCardProps>(
@@ -31,10 +24,11 @@ export const NeuCard = forwardRef<HTMLDivElement, NeuCardProps>(
       <div
         ref={ref}
         className={cn(
-          variantClasses[variant],
+          "glass-panel border border-(--border-default) rounded-none-none",
           paddingClasses[padding],
-          hover && variant === "raised" && "hover:scale-[1.01] active:scale-[0.99]",
-          "transition-transform duration-200",
+          hover && "hover:border-(--accent-primary) transition-colors duration-200",
+          variant === "inset" && "bg-(--surface-elevated)",
+          variant === "terminal" && "bg-(--background) border-dashed border-(--border-default)",
           className
         )}
         {...props}
@@ -47,14 +41,13 @@ export const NeuCard = forwardRef<HTMLDivElement, NeuCardProps>(
 
 NeuCard.displayName = "NeuCard"
 
-// Specialized variants for common use cases
 export const NeuCardHeader = forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 pb-4", className)}
+    className={cn("flex flex-col space-y-2 pb-4 border-b border-(--border-default) mb-6", className)}
     {...props}
   />
 ))
@@ -67,7 +60,7 @@ export const NeuCardTitle = forwardRef<
   <h3
     ref={ref}
     className={cn(
-      "text-lg font-semibold leading-none tracking-tight text-[var(--text-primary)]",
+      "text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary) flex items-center gap-2",
       className
     )}
     {...props}
@@ -81,7 +74,7 @@ export const NeuCardDescription = forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn("text-sm text-[var(--text-muted)]", className)}
+    className={cn("text-[9px] font-black text-(--text-muted) uppercase tracking-widest", className)}
     {...props}
   />
 ))
@@ -101,7 +94,7 @@ export const NeuCardFooter = forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center pt-4", className)}
+    className={cn("flex items-center pt-4 border-t border-(--border-default) mt-6", className)}
     {...props}
   />
 ))

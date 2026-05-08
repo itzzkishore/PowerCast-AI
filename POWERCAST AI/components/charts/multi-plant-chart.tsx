@@ -27,21 +27,21 @@ function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload || payload.length === 0) return null
 
   return (
-    <div className="neu-raised p-3 rounded-xl bg-[var(--surface)] min-w-[160px]">
-      <p className="text-xs text-[var(--text-muted)] mb-2 font-medium">{label}</p>
+    <div className="neu-raised p-3 rounded-none-none bg-(--surface) min-w-[160px]">
+      <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted) mb-2 font-medium">{label}</p>
       <div className="space-y-1.5">
         {payload.map((entry: any) => (
           <div key={entry.name} className="flex justify-between gap-4 items-center">
             <div className="flex items-center gap-2">
               <span
-                className="w-2 h-2 rounded-full"
+                className="w-2 h-2 rounded-none-none"
                 style={{ backgroundColor: entry.color }}
               />
-              <span className="text-xs text-[var(--text-secondary)] capitalize">
+              <span className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-secondary) capitalize">
                 {entry.name}
               </span>
             </div>
-            <span className="text-sm font-medium text-[var(--text-primary)]">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-primary)">
               {entry.value?.toFixed(0)} MW
             </span>
           </div>
@@ -59,11 +59,11 @@ function CustomLegend({ payload, onClick }: any) {
         <button
           key={entry.value}
           onClick={() => onClick?.(entry.value)}
-          className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-all hover:scale-105"
+          className="flex items-center gap-1.5 px-2 py-1 rounded-none-none text-[9px] font-black uppercase tracking-[0.1em] font-medium transition-all hover:scale-105"
           style={{ color: entry.color }}
         >
           <span
-            className="w-2.5 h-2.5 rounded-full"
+            className="w-2.5 h-2.5 rounded-none-none"
             style={{ backgroundColor: entry.color }}
           />
           <span className="capitalize">{entry.value}</span>

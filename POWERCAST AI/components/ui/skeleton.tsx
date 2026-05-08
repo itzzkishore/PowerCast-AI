@@ -10,7 +10,7 @@ export function Skeleton({ className }: SkeletonProps) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-lg bg-[var(--border-default)]",
+        "animate-pulse rounded-none-none bg-(--border-default)",
         className
       )}
     />
@@ -20,7 +20,7 @@ export function Skeleton({ className }: SkeletonProps) {
 // Card skeleton with neumorphic style
 export function NeuCardSkeleton({ className }: SkeletonProps) {
   return (
-    <div className={cn("neu-raised p-4 rounded-2xl", className)}>
+    <div className={cn("neu-raised p-4 rounded-none-none", className)}>
       <div className="space-y-3">
         <Skeleton className="h-4 w-1/3" />
         <Skeleton className="h-8 w-2/3" />
@@ -33,14 +33,14 @@ export function NeuCardSkeleton({ className }: SkeletonProps) {
 // KPI card skeleton
 export function KPISkeleton() {
   return (
-    <div className="neu-raised p-6 rounded-2xl">
+    <div className="neu-raised p-6 rounded-none-none">
       <div className="flex items-start justify-between">
         <div className="space-y-2 flex-1">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-3 w-16" />
         </div>
-        <Skeleton className="h-12 w-12 rounded-xl" />
+        <Skeleton className="h-12 w-12 rounded-none-none" />
       </div>
     </div>
   )
@@ -49,21 +49,21 @@ export function KPISkeleton() {
 // Chart skeleton
 export function ChartSkeleton({ height = 300 }: { height?: number }) {
   return (
-    <div className="neu-inset rounded-xl p-4" style={{ height }}>
+    <div className="bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none p-4" style={{ height }}>
       <div className="h-full flex flex-col">
         <div className="flex justify-between mb-4">
           <Skeleton className="h-4 w-32" />
           <div className="flex gap-2">
-            <Skeleton className="h-6 w-16 rounded-lg" />
-            <Skeleton className="h-6 w-16 rounded-lg" />
-            <Skeleton className="h-6 w-16 rounded-lg" />
+            <Skeleton className="h-6 w-16 rounded-none-none" />
+            <Skeleton className="h-6 w-16 rounded-none-none" />
+            <Skeleton className="h-6 w-16 rounded-none-none" />
           </div>
         </div>
         <div className="flex-1 flex items-end gap-1">
           {Array.from({ length: 24 }).map((_, i) => (
             <Skeleton
               key={i}
-              className="flex-1 rounded-t"
+              className="flex-1 rounded-none-t"
               style={{
                 height: `${30 + Math.random() * 60}%`,
               }}
@@ -78,23 +78,23 @@ export function ChartSkeleton({ height = 300 }: { height?: number }) {
 // Plant card skeleton
 export function PlantCardSkeleton() {
   return (
-    <div className="neu-raised p-6 rounded-2xl">
+    <div className="neu-raised p-6 rounded-none-none">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <Skeleton className="h-12 w-12 rounded-xl" />
+          <Skeleton className="h-12 w-12 rounded-none-none" />
           <div className="space-y-2">
             <Skeleton className="h-5 w-32" />
             <Skeleton className="h-3 w-20" />
           </div>
         </div>
-        <Skeleton className="h-6 w-16 rounded-lg" />
+        <Skeleton className="h-6 w-16 rounded-none-none" />
       </div>
       <div className="space-y-3">
         <div className="flex justify-between">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-3 w-20" />
         </div>
-        <Skeleton className="h-2 w-full rounded-full" />
+        <Skeleton className="h-2 w-full rounded-none-none" />
         <div className="flex justify-between">
           <Skeleton className="h-3 w-16" />
           <Skeleton className="h-3 w-12" />
@@ -107,19 +107,19 @@ export function PlantCardSkeleton() {
 // Table skeleton
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="neu-raised rounded-2xl overflow-hidden">
-      <div className="p-4 border-b border-[var(--border-default)]">
+    <div className="neu-raised rounded-none-none overflow-hidden">
+      <div className="p-4 border-b border-(--border-default)">
         <Skeleton className="h-5 w-32" />
       </div>
-      <div className="divide-y divide-[var(--border-subtle)]">
+      <div className="divide-y divide-(--border-subtle)">
         {Array.from({ length: rows }).map((_, i) => (
           <div key={i} className="p-4 flex items-center gap-4">
-            <Skeleton className="h-10 w-10 rounded-lg" />
+            <Skeleton className="h-10 w-10 rounded-none-none" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-48" />
               <Skeleton className="h-3 w-32" />
             </div>
-            <Skeleton className="h-8 w-20 rounded-lg" />
+            <Skeleton className="h-8 w-20 rounded-none-none" />
           </div>
         ))}
       </div>

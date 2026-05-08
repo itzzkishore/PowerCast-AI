@@ -1,9 +1,8 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { MessageCircle, X, Send, Bot, User, AlertCircle, Loader2 } from "lucide-react"
+import { MessageCircle, X, Send, Bot, User, AlertCircle, Loader2, Cpu, Terminal } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { NeuButton } from "@/components/ui/neu-button"
 
 interface ChatMessage {
   role: "user" | "assistant"
@@ -20,17 +19,14 @@ export function ChatAssistant() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Check if API is configured on mount
   useEffect(() => {
     checkApiStatus()
   }, [])
 
-  // Scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
-  // Focus input when chat opens
   useEffect(() => {
     if (isOpen && inputRef.current) {
       inputRef.current.focus()
@@ -54,7 +50,6 @@ export function ChatAssistant() {
     setInput("")
     setError(null)
     
-    // Add user message
     const newMessages: ChatMessage[] = [...messages, { role: "user", content: userMessage }]
     setMessages(newMessages)
     setIsLoading(true)
@@ -65,7 +60,7 @@ export function ChatAssistant() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: userMessage,
-          history: messages.slice(-10) // Send last 10 messages for context
+          history: messages.slice(-10)
         })
       })
 
@@ -74,17 +69,16 @@ export function ChatAssistant() {
       if (!response.ok) {
         if (response.status === 503) {
           setApiConfigured(false)
-          setError("API key is not set for chat assistant")
+          setError("ENGINE_AUTH_FAILURE: API_KEY_MISSING")
         } else {
-          setError(data.message || "Failed to get response")
+          setError(data.message || "STREAM_INTERRUPTION")
         }
         return
       }
 
-      // Add assistant response
       setMessages([...newMessages, { role: "assistant", content: data.response }])
     } catch (err) {
-      setError("Failed to connect to chat service")
+      setError("NETWORK_PROTOCOL_ERROR")
     } finally {
       setIsLoading(false)
     }
@@ -103,104 +97,103 @@ export function ChatAssistant() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "fixed bottom-6 right-6 z-50 p-4 rounded-full shadow-lg transition-all duration-300",
-          "bg-[var(--accent-primary)] hover:scale-110 active:scale-95",
-          isOpen && "rotate-90"
+          "fixed bottom-8 right-8 z-50 w-14 h-14 flex items-center justify-center transition-all",
+          "border-2 border-(--accent-primary) bg-(--background) shadow-[0_0_20px_rgba(0,229,255,0.2)]",
+          "hover:shadow-[0_0_30px_rgba(0,229,255,0.4)] hover:scale-105 active:scale-95",
+          isOpen && "rotate-180 border-(--grid-critical) shadow-[0_0_20px_rgba(255,68,68,0.2)]"
         )}
       >
         {isOpen ? (
-          <X className="w-6 h-6 text-white" />
+          <X className="w-6 h-6 text-(--grid-critical)" />
         ) : (
-          <MessageCircle className="w-6 h-6 text-white" />
+          <Terminal className="w-6 h-6 text-(--accent-primary)" />
+        )}
+        
+        {/* Decorative corner accents for industrial look */}
+        {!isOpen && (
+           <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-(--accent-primary)" />
+              <div className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-(--accent-primary)" />
+              <div className="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-(--accent-primary)" />
+              <div className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-(--accent-primary)" />
+           </div>
         )}
       </button>
 
       {/* Chat Panel */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 z-50 w-[360px] max-h-[500px] flex flex-col neu-raised rounded-2xl overflow-hidden bg-[var(--surface)] shadow-2xl animate-fade-in">
+        <div className="fixed bottom-28 right-8 z-50 w-[400px] flex flex-col glass-panel border border-(--border-default) shadow-2xl animate-scale-in overflow-hidden">
           {/* Header */}
-          <div className="flex items-center gap-3 p-4 border-b border-[var(--border-default)] bg-[var(--background)]">
-            <div className="p-2 rounded-xl bg-[var(--accent-primary)]/10">
-              <Bot className="w-5 h-5 text-[var(--accent-primary)]" />
+          <div className="flex items-center gap-3 p-5 border-b border-(--border-default) bg-(--surface-elevated)">
+            <div className="w-10 h-10 border border-(--accent-primary) flex items-center justify-center shrink-0">
+              <Cpu className="w-5 h-5 text-(--accent-primary)" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-[var(--text-primary)] text-sm">Powercast Assistant</h3>
-              <p className="text-xs text-[var(--text-muted)]">
-                {apiConfigured === false ? "API not configured" : "Ask about forecasting & optimization"}
+              <h3 className="text-[9px] font-black uppercase tracking-[0.1em] font-black text-(--text-primary) uppercase tracking-widest">INTEL_CORE_INTERFACE</h3>
+              <p className="text-[9px] text-(--text-muted) font-black uppercase mt-0.5 tracking-tighter">
+                {apiConfigured === false ? "AUTH_STATUS: DISCONNECTED" : "LINK_STATUS: STABLE // ASYNC_MODE"}
               </p>
             </div>
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[280px] max-h-[320px]">
-            {/* API Not Configured Warning */}
+          <div className="flex-1 overflow-y-auto p-5 space-y-4 min-h-[350px] max-h-[450px] bg-(--background)/80">
             {apiConfigured === false && (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-[var(--accent-warning)]/10">
-                <AlertCircle className="w-4 h-4 text-[var(--accent-warning)] mt-0.5 flex-shrink-0" />
-                <p className="text-xs text-[var(--text-secondary)]">
-                  API key is not set for chat assistant. Please configure <code className="px-1 py-0.5 rounded bg-[var(--background)] text-[10px]">GEMINI_API_KEY</code> in your environment variables.
-                </p>
+              <div className="p-4 border border-(--grid-critical) bg-(--grid-critical)/5 text-[9px] font-black text-(--grid-critical) uppercase tracking-widest flex items-start gap-3">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <p>CRITICAL: GEMINI_API_CORE NOT INITIALIZED. CHECK SYSTEM ENVIRONMENT VARIABLES.</p>
               </div>
             )}
 
-            {/* Welcome Message */}
             {messages.length === 0 && apiConfigured !== false && (
-              <div className="text-center py-6">
-                <Bot className="w-10 h-10 mx-auto mb-3 text-[var(--accent-primary)]" />
-                <p className="text-sm text-[var(--text-primary)] font-medium">Hi! I'm your Powercast Assistant</p>
-                <p className="text-xs text-[var(--text-muted)] mt-1">Ask me about forecasting, optimization, or power plant operations.</p>
+              <div className="text-center py-12 space-y-4 opacity-40">
+                <Terminal className="w-12 h-12 mx-auto text-(--accent-primary)" />
+                <p className="text-[10px] font-black uppercase tracking-[0.2em]">Awaiting Instruction Stream</p>
               </div>
             )}
 
-            {/* Messages */}
             {messages.map((msg, idx) => (
               <div
                 key={idx}
                 className={cn(
-                  "flex gap-2",
-                  msg.role === "user" ? "justify-end" : "justify-start"
+                  "flex flex-col gap-1",
+                  msg.role === "user" ? "items-end" : "items-start"
                 )}
               >
-                {msg.role === "assistant" && (
-                  <div className="p-1.5 rounded-lg bg-[var(--accent-primary)]/10 h-fit">
-                    <Bot className="w-4 h-4 text-[var(--accent-primary)]" />
-                  </div>
-                )}
+                <div className="flex items-center gap-2 mb-1 px-1">
+                   <span className="text-[8px] font-black text-(--text-muted) uppercase tracking-widest">
+                     {msg.role === "user" ? "ADMIN_U" : "INTEL_BOT"}
+                   </span>
+                </div>
                 <div
                   className={cn(
-                    "max-w-[75%] p-3 rounded-xl text-sm",
+                    "max-w-[85%] p-4 text-[9px] font-black uppercase tracking-[0.1em] font-medium border transition-all",
                     msg.role === "user"
-                      ? "bg-[var(--accent-primary)] text-white"
-                      : "neu-flat text-[var(--text-primary)]"
+                      ? "bg-(--accent-primary)/10 border-(--accent-primary)/30 text-(--text-primary)"
+                      : "bg-(--surface-elevated) border-(--border-default) text-(--text-primary)"
                   )}
                 >
-                  {msg.content}
+                  <p className="leading-relaxed">{msg.content}</p>
                 </div>
-                {msg.role === "user" && (
-                  <div className="p-1.5 rounded-lg bg-[var(--accent-primary)]/10 h-fit">
-                    <User className="w-4 h-4 text-[var(--accent-primary)]" />
-                  </div>
-                )}
               </div>
             ))}
 
-            {/* Loading */}
             {isLoading && (
-              <div className="flex gap-2 justify-start">
-                <div className="p-1.5 rounded-lg bg-[var(--accent-primary)]/10 h-fit">
-                  <Bot className="w-4 h-4 text-[var(--accent-primary)]" />
-                </div>
-                <div className="neu-flat p-3 rounded-xl">
-                  <Loader2 className="w-4 h-4 animate-spin text-[var(--text-muted)]" />
+              <div className="flex flex-col items-start gap-1">
+                <span className="text-[8px] font-black text-(--text-muted) uppercase tracking-widest px-1">SYSTEM_PROCESSING</span>
+                <div className="bg-(--surface-elevated) border border-(--border-default) p-4 flex items-center gap-3">
+                  <div className="flex gap-1">
+                    <span className="w-1.5 h-1.5 bg-(--accent-primary) animate-pulse" />
+                    <span className="w-1.5 h-1.5 bg-(--accent-primary) animate-pulse [animation-delay:200ms]" />
+                    <span className="w-1.5 h-1.5 bg-(--accent-primary) animate-pulse [animation-delay:400ms]" />
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* Error */}
             {error && (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-[var(--accent-danger)]/10">
-                <AlertCircle className="w-4 h-4 text-[var(--accent-danger)] mt-0.5 flex-shrink-0" />
-                <p className="text-xs text-[var(--text-secondary)]">{error}</p>
+              <div className="p-3 border border-(--grid-critical) text-[9px] font-black text-(--grid-critical) uppercase tracking-widest">
+                ERROR: {error}
               </div>
             )}
 
@@ -208,31 +201,30 @@ export function ChatAssistant() {
           </div>
 
           {/* Input Area */}
-          <div className="p-3 border-t border-[var(--border-default)] bg-[var(--background)]">
-            <div className="flex items-center gap-2">
+          <div className="p-4 border-t border-(--border-default) bg-(--surface-elevated)">
+            <div className="flex items-center gap-3">
               <input
                 ref={inputRef}
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={apiConfigured === false ? "API key required..." : "Ask a question..."}
+                placeholder={apiConfigured === false ? "ENGINE_LOCKED" : "INPUT_COMMAND..."}
                 disabled={apiConfigured === false || isLoading}
-                className="flex-1 px-3 py-2 neu-inset rounded-xl text-sm text-[var(--text-primary)] 
-                           placeholder:text-[var(--text-subtle)] bg-transparent
-                           focus:outline-none disabled:opacity-50"
+                className="flex-1 bg-(--background) border border-(--border-default) px-4 py-3 text-[9px] font-black uppercase tracking-[0.1em] font-black text-(--text-primary) 
+                           placeholder:text-(--text-muted) outline-none focus:border-(--accent-primary) disabled:opacity-30 transition-all"
               />
               <button
                 onClick={sendMessage}
                 disabled={!input.trim() || isLoading || apiConfigured === false}
                 className={cn(
-                  "p-2 rounded-xl transition-all",
+                  "w-12 h-12 flex items-center justify-center transition-all border shrink-0",
                   input.trim() && !isLoading && apiConfigured !== false
-                    ? "bg-[var(--accent-primary)] text-white hover:scale-105"
-                    : "neu-flat text-[var(--text-muted)]"
+                    ? "border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+                    : "border-(--border-default) text-(--text-muted)"
                 )}
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-5 h-5" />
               </button>
             </div>
           </div>
@@ -241,3 +233,4 @@ export function ChatAssistant() {
     </>
   )
 }
+

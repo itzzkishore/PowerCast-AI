@@ -21,7 +21,7 @@ export function RiskHeatmap() {
     <Card className="p-6 bg-white border border-border">
       <h3 className="text-lg font-semibold text-primary mb-4">Plants × Constraints Risk Matrix</h3>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-[10px] font-black uppercase tracking-[0.2em]">
           <thead>
             <tr className="border-b border-border">
               <th className="text-left py-2 px-3 font-semibold text-primary">Plant</th>
@@ -34,13 +34,13 @@ export function RiskHeatmap() {
             {constraints.map((row, idx) => (
               <tr key={idx} className="border-b border-border last:border-b-0">
                 <td className="py-3 px-3 font-medium">{row.plant}</td>
-                <td className={`text-center py-3 px-3 rounded ${getRiskColor(row.reservoir)}`}>
+                <td className={`text-center py-3 px-3 rounded-none ${getRiskColor(row.reservoir)}`}>
                   {row.reservoir === "n/a" ? "—" : row.reservoir === "low" ? "⚠ Low" : "✓ Normal"}
                 </td>
-                <td className={`text-center py-3 px-3 rounded ${getRiskColor(row.ramp)}`}>
+                <td className={`text-center py-3 px-3 rounded-none ${getRiskColor(row.ramp)}`}>
                   {row.ramp === "high" ? "↑ High" : "✓ Normal"}
                 </td>
-                <td className={`text-center py-3 px-3 rounded ${getRiskColor(row.grid)}`}>
+                <td className={`text-center py-3 px-3 rounded-none ${getRiskColor(row.grid)}`}>
                   {row.grid === "congestion" ? "⚠ Congestion" : "✓ Normal"}
                 </td>
               </tr>

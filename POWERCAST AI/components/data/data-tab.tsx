@@ -154,10 +154,10 @@ export function DataTab() {
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">
+        <h2 className="text-xl data-mono font-bold text-(--text-primary) mb-2">
           Data Management
         </h2>
-        <p className="text-[var(--text-muted)]">
+        <p className="text-(--text-muted)">
           Upload and manage forecast data for your power plants
         </p>
       </div>
@@ -167,14 +167,14 @@ export function DataTab() {
         <NeuCard variant="raised" padding="lg">
           <NeuCardHeader>
             <div className="flex items-center gap-2">
-              <FileSpreadsheet className="w-5 h-5 text-[var(--accent-primary)]" />
+              <FileSpreadsheet className="w-5 h-5 text-(--accent-primary)" />
               <NeuCardTitle>Upload Forecast Data</NeuCardTitle>
             </div>
           </NeuCardHeader>
           <NeuCardContent>
             {/* Plant Type Selector */}
             <div className="mb-4">
-              <label className="block text-sm font-medium text-[var(--text-muted)] mb-2">
+              <label className="block text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-muted) mb-2">
                 Plant Type
               </label>
               <div className="flex flex-wrap gap-2">
@@ -185,10 +185,10 @@ export function DataTab() {
                       key={pt.value}
                       onClick={() => setSelectedType(pt.value)}
                       className={cn(
-                        "px-3 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2",
+                        "px-3 py-2 rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] font-medium transition-all flex items-center gap-2",
                         selectedType === pt.value
                           ? "neu-pressed"
-                          : "neu-flat hover:scale-[1.02]"
+                          : "glass-panel border border-[var(--border-default)] hover:scale-[1.02]"
                       )}
                       style={{
                         color: selectedType === pt.value ? pt.color : "var(--text-secondary)",
@@ -204,7 +204,7 @@ export function DataTab() {
 
             {/* Plant Name Input */}
             <div className="mb-4">
-              <label className="block text-sm font-medium text-[var(--text-muted)] mb-2">
+              <label className="block text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-muted) mb-2">
                 Plant Name
               </label>
               <input
@@ -212,9 +212,9 @@ export function DataTab() {
                 value={plantName}
                 onChange={(e) => setPlantName(e.target.value)}
                 placeholder="e.g., Solar Farm Alpha"
-                className="w-full px-4 py-3 neu-inset rounded-xl text-[var(--text-primary)]
-                           placeholder:text-[var(--text-subtle)] bg-transparent
-                           focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="w-full px-4 py-3 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none text-(--text-primary)
+                           placeholder:text-(--text-subtle) bg-transparent
+                           focus:outline-none focus:ring-2 focus:ring-(--accent-primary)"
               />
             </div>
 
@@ -225,10 +225,10 @@ export function DataTab() {
               onDragOver={handleDrag}
               onDrop={handleDrop}
               className={cn(
-                "relative border-2 border-dashed rounded-2xl p-8 text-center transition-all cursor-pointer",
+                "relative border-2 border-dashed rounded-none-none p-8 text-center transition-all cursor-pointer",
                 isDragging
-                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]/5"
-                  : "border-[var(--border-default)] hover:border-[var(--accent-primary)]/50"
+                  ? "border-(--accent-primary) bg-(--accent-primary)/5"
+                  : "border-(--border-default) hover:border-(--accent-primary)/50"
               )}
             >
               <input
@@ -240,10 +240,10 @@ export function DataTab() {
 
               {file ? (
                 <div className="flex items-center justify-center gap-3">
-                  <FileCheck className="w-8 h-8 text-[var(--accent-primary)]" />
+                  <FileCheck className="w-8 h-8 text-(--accent-primary)" />
                   <div className="text-left">
-                    <p className="font-medium text-[var(--text-primary)]">{file.name}</p>
-                    <p className="text-sm text-[var(--text-muted)]">
+                    <p className="font-medium text-(--text-primary)">{file.name}</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">
                       {(file.size / 1024).toFixed(1)} KB
                       {parseResult && ` • ${parseResult.rowCount.toLocaleString()} rows`}
                     </p>
@@ -253,19 +253,19 @@ export function DataTab() {
                       e.stopPropagation()
                       clearFile()
                     }}
-                    className="p-1 neu-flat rounded-lg hover:scale-110 transition-transform"
+                    className="p-1 glass-panel border border-[var(--border-default)] rounded-none-none hover:scale-110 transition-transform"
                   >
-                    <X className="w-4 h-4 text-[var(--text-muted)]" />
+                    <X className="w-4 h-4 text-(--text-muted)" />
                   </button>
                 </div>
               ) : (
                 <>
-                  <Upload className="w-12 h-12 mx-auto mb-4 text-[var(--text-muted)]" />
-                  <p className="text-[var(--text-primary)] font-medium mb-1">
+                  <Upload className="w-12 h-12 mx-auto mb-4 text-(--text-muted)" />
+                  <p className="text-(--text-primary) font-medium mb-1">
                     Drag & drop your CSV file here
                   </p>
-                  <p className="text-sm text-[var(--text-muted)]">or click to browse</p>
-                  <p className="text-xs text-[var(--text-subtle)] mt-4">
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">or click to browse</p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.1em] text-(--text-subtle) mt-4">
                     Expected format: timestamp, output_mw, temperature, etc.
                   </p>
                 </>
@@ -274,22 +274,22 @@ export function DataTab() {
 
             {/* Validation Messages */}
             {validationErrors.length > 0 && (
-              <div className="mt-4 p-4 rounded-xl bg-[var(--accent-danger)]/10 space-y-2">
+              <div className="mt-4 p-4 rounded-none-none bg-(--accent-danger)/10 space-y-2">
                 {validationErrors.map((error, i) => (
                   <div key={i} className="flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-[var(--accent-danger)] mt-0.5" />
-                    <p className="text-sm text-[var(--text-primary)]">{error}</p>
+                    <AlertCircle className="w-4 h-4 text-(--accent-danger) mt-0.5" />
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary)">{error}</p>
                   </div>
                 ))}
               </div>
             )}
 
             {validationWarnings.length > 0 && (
-              <div className="mt-4 p-4 rounded-xl bg-[var(--accent-warning)]/10 space-y-2">
+              <div className="mt-4 p-4 rounded-none-none bg-(--accent-warning)/10 space-y-2">
                 {validationWarnings.map((warning, i) => (
                   <div key={i} className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-[var(--accent-warning)] mt-0.5" />
-                    <p className="text-sm text-[var(--text-secondary)]">{warning}</p>
+                    <AlertTriangle className="w-4 h-4 text-(--accent-warning) mt-0.5" />
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-secondary)">{warning}</p>
                   </div>
                 ))}
               </div>
@@ -297,33 +297,33 @@ export function DataTab() {
 
             {/* Data Summary */}
             {summary && summary.rowCount > 0 && validationErrors.length === 0 && (
-              <div className="mt-4 p-4 neu-flat rounded-xl">
-                <p className="text-sm font-medium text-[var(--text-primary)] mb-2">Data Summary</p>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="mt-4 p-4 glass-panel border border-[var(--border-default)] rounded-none-none">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-primary) mb-2">Data Summary</p>
+                <div className="grid grid-cols-2 gap-2 text-[9px] font-black uppercase tracking-[0.1em]">
                   <div>
-                    <span className="text-[var(--text-muted)]">Records: </span>
-                    <span className="text-[var(--text-primary)]">{summary.rowCount.toLocaleString()}</span>
+                    <span className="text-(--text-muted)">Records: </span>
+                    <span className="text-(--text-primary)">{summary.rowCount.toLocaleString()}</span>
                   </div>
                   <div>
-                    <span className="text-[var(--text-muted)]">Avg Output: </span>
-                    <span className="text-[var(--text-primary)]">{summary.avgOutput.toFixed(0)} MW</span>
+                    <span className="text-(--text-muted)">Avg Output: </span>
+                    <span className="text-(--text-primary)">{summary.avgOutput.toFixed(0)} MW</span>
                   </div>
                   <div>
-                    <span className="text-[var(--text-muted)]">Min: </span>
-                    <span className="text-[var(--text-primary)]">{summary.minOutput.toFixed(0)} MW</span>
+                    <span className="text-(--text-muted)">Min: </span>
+                    <span className="text-(--text-primary)">{summary.minOutput.toFixed(0)} MW</span>
                   </div>
                   <div>
-                    <span className="text-[var(--text-muted)]">Max: </span>
-                    <span className="text-[var(--text-primary)]">{summary.maxOutput.toFixed(0)} MW</span>
+                    <span className="text-(--text-muted)">Max: </span>
+                    <span className="text-(--text-primary)">{summary.maxOutput.toFixed(0)} MW</span>
                   </div>
                 </div>
               </div>
             )}
 
             {uploadSuccess && (
-              <div className="mt-4 p-4 rounded-xl bg-[var(--accent-success)]/10 flex items-center gap-3">
-                <CheckCircle className="w-5 h-5 text-[var(--accent-success)]" />
-                <p className="text-sm text-[var(--text-primary)]">Upload successful!</p>
+              <div className="mt-4 p-4 rounded-none-none bg-(--accent-success)/10 flex items-center gap-3">
+                <CheckCircle className="w-5 h-5 text-(--accent-success)" />
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-primary)">Upload successful!</p>
               </div>
             )}
 
@@ -346,14 +346,14 @@ export function DataTab() {
         <NeuCard variant="raised" padding="lg">
           <NeuCardHeader>
             <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[var(--accent-primary)]" />
+              <Clock className="w-5 h-5 text-(--accent-primary)" />
               <NeuCardTitle>Recent Uploads</NeuCardTitle>
             </div>
           </NeuCardHeader>
           <NeuCardContent>
             <div className="space-y-3">
               {uploadHistory.length === 0 ? (
-                <div className="text-center py-8 text-[var(--text-muted)]">
+                <div className="text-center py-8 text-(--text-muted)">
                   No uploads yet
                 </div>
               ) : (
@@ -364,20 +364,20 @@ export function DataTab() {
                   return (
                     <div 
                       key={upload.id}
-                      className="p-4 neu-flat rounded-xl flex items-center justify-between"
+                      className="p-4 glass-panel border border-[var(--border-default)] rounded-none-none flex items-center justify-between"
                     >
                       <div className="flex items-center gap-3">
                         <div 
-                          className="p-2 rounded-lg"
+                          className="p-2 rounded-none-none"
                           style={{ backgroundColor: `${plantConfig?.color}20` }}
                         >
                           <Icon className="w-5 h-5" style={{ color: plantConfig?.color }} />
                         </div>
                         <div>
-                          <p className="font-medium text-[var(--text-primary)] text-sm">
+                          <p className="font-medium text-(--text-primary) text-[10px] font-black uppercase tracking-[0.2em]">
                             {upload.plantName}
                           </p>
-                          <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+                          <div className="flex items-center gap-3 text-[9px] font-black uppercase tracking-[0.1em] text-(--text-muted)">
                             <span>{upload.rows.toLocaleString()} rows</span>
                             <span>•</span>
                             <span>{upload.uploadedAt}</span>
@@ -385,12 +385,12 @@ export function DataTab() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-[var(--accent-success)]" />
+                        <CheckCircle className="w-4 h-4 text-(--accent-success)" />
                         <button 
                           onClick={() => deleteUpload(upload.id)}
-                          className="p-2 rounded-lg hover:bg-[var(--background-secondary)] transition-colors"
+                          className="p-2 rounded-none-none hover:bg-(--background-secondary) transition-colors"
                         >
-                          <Trash2 className="w-4 h-4 text-[var(--text-muted)] hover:text-[var(--accent-danger)]" />
+                          <Trash2 className="w-4 h-4 text-(--text-muted) hover:text-(--accent-danger)" />
                         </button>
                       </div>
                     </div>
@@ -409,23 +409,23 @@ export function DataTab() {
         </NeuCardHeader>
         <NeuCardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="text-center p-4 neu-inset rounded-xl">
-              <p className="text-2xl font-bold text-[var(--accent-success)]">98.5%</p>
-              <p className="text-sm text-[var(--text-muted)]">Data Completeness</p>
+            <div className="text-center p-4 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none">
+              <p className="text-xl data-mono font-bold text-(--accent-success)">98.5%</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">Data Completeness</p>
             </div>
-            <div className="text-center p-4 neu-inset rounded-xl">
-              <p className="text-2xl font-bold text-[var(--text-primary)]">
+            <div className="text-center p-4 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none">
+              <p className="text-xl data-mono font-bold text-(--text-primary)">
                 {uploadHistory.reduce((sum, u) => sum + u.rows, 0).toLocaleString()}
               </p>
-              <p className="text-sm text-[var(--text-muted)]">Total Records</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">Total Records</p>
             </div>
-            <div className="text-center p-4 neu-inset rounded-xl">
-              <p className="text-2xl font-bold text-[var(--accent-primary)]">{uploadHistory.length}</p>
-              <p className="text-sm text-[var(--text-muted)]">Active Datasets</p>
+            <div className="text-center p-4 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none">
+              <p className="text-xl data-mono font-bold text-(--accent-primary)">{uploadHistory.length}</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">Active Datasets</p>
             </div>
-            <div className="text-center p-4 neu-inset rounded-xl">
-              <p className="text-2xl font-bold text-[var(--accent-warning)]">12mo</p>
-              <p className="text-sm text-[var(--text-muted)]">Data Span</p>
+            <div className="text-center p-4 bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-none-none">
+              <p className="text-xl data-mono font-bold text-(--accent-warning)">12mo</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-(--text-muted)">Data Span</p>
             </div>
           </div>
         </NeuCardContent>

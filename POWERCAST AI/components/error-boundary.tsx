@@ -31,10 +31,10 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="w-full h-screen flex items-center justify-center bg-background p-4">
-          <div className="bg-white rounded-lg border border-red-200 p-8 max-w-md text-center">
+          <div className="bg-white rounded-none-none border border-red-200 p-8 max-w-md text-center">
             <AlertTriangle className="w-12 h-12 text-red-600 mx-auto mb-4" />
             <h2 className="text-lg font-semibold text-foreground mb-2">Application Error</h2>
-            <p className="text-sm text-muted-foreground mb-4">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-4">
               {this.state.error?.message || "An unexpected error occurred"}
             </p>
             <Button

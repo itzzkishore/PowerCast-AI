@@ -1,11 +1,9 @@
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
-import { NeuCard, NeuCardHeader, NeuCardTitle, NeuCardContent } from "@/components/ui/neu-card"
-import { NeuButton } from "@/components/ui/neu-button"
 import { 
   Sparkles, TrendingUp, ArrowRight, Lightbulb, CheckCircle, X, Zap, Clock, Target, DollarSign,
-  Sun, Droplets, Atom, Flame, Wind, AlertCircle, Power, Wrench, Calendar
+  Sun, Droplets, Atom, Flame, Wind, AlertCircle, Power, Wrench, Calendar, Activity, ShieldCheck
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toast } from "react-hot-toast"
@@ -28,29 +26,13 @@ const PLANT_ICONS: Record<PlantType, typeof Sun> = {
   solar: Sun, hydro: Droplets, nuclear: Atom, thermal: Flame, wind: Wind,
 }
 
-const PLANT_COLORS: Record<PlantType, string> = {
-  solar: "var(--plant-solar)", hydro: "var(--plant-hydro)", nuclear: "var(--plant-nuclear)", 
-  thermal: "var(--plant-thermal)", wind: "var(--plant-wind)",
-}
-
-const PRIORITY_COLORS: Record<string, string> = {
-  high: "var(--accent-danger)", medium: "var(--accent-warning)", low: "var(--accent-success)",
-}
-
 const PLANT_SUGGESTIONS: PlantSuggestion[] = [
-  { id: "solar-1", title: "Reduce inverter load during low irradiance", description: "Switch to standby mode when irradiance < 200 W/m²", type: "efficiency", priority: "high", impact: "+15% equipment life", plantTypes: ["solar"] },
-  { id: "solar-2", title: "Optimize panel tilt for winter", description: "Adjust tilt by 12° for better sun angle", type: "dispatch", priority: "medium", impact: "+8% capture", plantTypes: ["solar"] },
-  { id: "solar-3", title: "Schedule panel cleaning", description: "Clear skies forecast - maximize output", type: "maintenance", priority: "low", impact: "+3% output", plantTypes: ["solar"] },
-  { id: "hydro-1", title: "Optimize reservoir release", description: "Align water release with peak demand 6-9 PM", type: "dispatch", priority: "high", impact: "+12% revenue", plantTypes: ["hydro"] },
-  { id: "hydro-2", title: "Turbine efficiency check", description: "2.3% degradation detected vs baseline", type: "maintenance", priority: "medium", impact: "+2.3% efficiency", plantTypes: ["hydro"] },
-  { id: "hydro-3", title: "Reduce night generation", description: "Store water for peak hours", type: "cost", priority: "medium", impact: "CHF 8K/mo savings", plantTypes: ["hydro"] },
-  { id: "wind-1", title: "Adjust blade pitch in turbulence", description: "Reduce structural stress during high turbulence", type: "efficiency", priority: "high", impact: "-18% stress", plantTypes: ["wind"] },
-  { id: "wind-2", title: "Yaw optimization", description: "Faster yaw response for wind direction changes", type: "dispatch", priority: "medium", impact: "+5% capture", plantTypes: ["wind"] },
-  { id: "wind-3", title: "Gearbox inspection due", description: "Approaching maintenance threshold", type: "maintenance", priority: "low", impact: "99.5% uptime", plantTypes: ["wind"] },
-  { id: "nuclear-1", title: "Schedule refueling optimally", description: "Align with forecasted demand dip", type: "maintenance", priority: "high", impact: "Optimal grid stability", plantTypes: ["nuclear"] },
-  { id: "nuclear-2", title: "Cooling system optimization", description: "Adjust flow for 0.8% heat rate improvement", type: "efficiency", priority: "medium", impact: "+0.8% efficiency", plantTypes: ["nuclear"] },
-  { id: "thermal-1", title: "Ramp down during solar peak", description: "Reduce output 12:00-14:00 to save fuel", type: "dispatch", priority: "high", impact: "CHF 12K/mo savings", plantTypes: ["thermal"] },
-  { id: "thermal-2", title: "Combustion optimization", description: "Adjust air-fuel ratio", type: "efficiency", priority: "medium", impact: "+1.5% efficiency", plantTypes: ["thermal"] },
+  { id: "solar-1", title: "INVERTER_LOAD_SHEDDING", description: "Trigger standby protocol for irradiance < 200 W/m²", type: "efficiency", priority: "high", impact: "+15% MTBF", plantTypes: ["solar"] },
+  { id: "solar-2", title: "WINTER_TILT_ADJUSTMENT", description: "Optimize panel vector (+12°) for seasonal sun trajectory", type: "dispatch", priority: "medium", impact: "+8% CAPTURE", plantTypes: ["solar"] },
+  { id: "hydro-1", title: "PEAK_LOAD_RESERVOIR_SYNC", description: "Synchronize spillway release with TNEB peak (18:00-21:00)", type: "dispatch", priority: "high", impact: "+12% REV_OPT", plantTypes: ["hydro"] },
+  { id: "hydro-2", title: "TURBINE_DEGRADATION_ALARM", description: "Efficiency drop detected (2.3%). Maintenance requested.", type: "maintenance", priority: "medium", impact: "RESTORE_NOMINAL", plantTypes: ["hydro"] },
+  { id: "wind-1", title: "TURBULENCE_PITCH_CONTROL", description: "Engage structural stress reduction protocol", type: "efficiency", priority: "high", impact: "-18% STRESS", plantTypes: ["wind"] },
+  { id: "thermal-1", title: "SOLAR_PEAK_CURTAILMENT", description: "Ramp down unit during peak photovoltaic injection", type: "dispatch", priority: "high", impact: "FUEL_SAVE_32%", plantTypes: ["thermal"] },
 ]
 
 export function OptimizeTab() {
@@ -65,10 +47,9 @@ export function OptimizeTab() {
     setHydrated(true)
   }, [])
 
-  const { forecastInitialized, plantType, plantName, capacity, inferenceMetrics, generators, forecastData } = store
+  const { forecastInitialized, plantType, plantName, capacity, generators, forecastData } = store
 
   const PlantIcon = plantType ? PLANT_ICONS[plantType] : Zap
-  const plantColor = plantType ? PLANT_COLORS[plantType] : "var(--accent-primary)"
 
   const generatorRecommendations = useMemo(() => {
     if (!forecastData || forecastData.length === 0 || !generators || generators.length === 0) return []
@@ -76,7 +57,6 @@ export function OptimizeTab() {
     const avgLoad = forecastData.reduce((sum, d) => sum + d.output_mw, 0) / forecastData.length
 
     return generators.map(gen => {
-      // Logic: If average forecast output < generator.minTurndown% of total capacity -> recommend OFF
       const minLoadThreshold = (capacity * (gen.minTurndown / 100))
       const shouldBeOnline = avgLoad >= minLoadThreshold
 
@@ -84,7 +64,7 @@ export function OptimizeTab() {
         generator: gen,
         currentStatus: gen.isOnline,
         recommendedStatus: shouldBeOnline,
-        reason: shouldBeOnline ? "Load sufficient for operation" : "Load below min turndown",
+        reason: shouldBeOnline ? "NOMINAL_LOAD" : "MIN_TURNDOWN_VIOLATION",
         loadPercent: (avgLoad / capacity) * 100
       }
     })
@@ -93,23 +73,14 @@ export function OptimizeTab() {
   const totalOnlineCapacity = generators?.filter(g => g.isOnline).reduce((sum, g) => sum + g.capacity, 0) || 0
   const totalRecommendedCapacity = generatorRecommendations.filter(r => r.recommendedStatus).reduce((sum, r) => sum + r.generator.capacity, 0)
 
-  // Maintenance Windows Detection (4-hour+ low-load periods)
-  interface MaintenanceWindow {
-    startTime: string
-    endTime: string
-    duration: number // hours
-    avgLoad: number // MW
-    loadPercent: number // % of capacity
-  }
-
-  const maintenanceWindows = useMemo((): MaintenanceWindow[] => {
+  const maintenanceWindows = useMemo(() => {
     if (!forecastData || forecastData.length === 0 || !capacity) return []
 
-    const windows: MaintenanceWindow[] = []
-    const lowLoadThreshold = capacity * 0.3 // 30% of capacity = low load
-    const minWindowDuration = 16 // 16 intervals = 4 hours (15-min intervals)
+    const windows = []
+    const lowLoadThreshold = capacity * 0.3
+    const minWindowDuration = 16 
 
-    let windowStart: number | null = null
+    let windowStart = null
     let windowSum = 0
 
     for (let i = 0; i < forecastData.length; i++) {
@@ -124,7 +95,6 @@ export function OptimizeTab() {
           windowSum += point.output_mw
         }
       } else {
-        // Check if we have a valid window
         if (windowStart !== null) {
           const windowLength = i - windowStart
           if (windowLength >= minWindowDuration) {
@@ -135,7 +105,7 @@ export function OptimizeTab() {
             windows.push({
               startTime: startPoint.timestamp,
               endTime: endPoint.timestamp,
-              duration: windowLength / 4, // Convert to hours
+              duration: windowLength / 4,
               avgLoad: Math.round(avgLoad),
               loadPercent: Math.round((avgLoad / capacity) * 100)
             })
@@ -146,34 +116,13 @@ export function OptimizeTab() {
       }
     }
 
-    // Check for window at end of data
-    if (windowStart !== null) {
-      const windowLength = forecastData.length - windowStart
-      if (windowLength >= minWindowDuration) {
-        const startPoint = forecastData[windowStart]
-        const endPoint = forecastData[forecastData.length - 1]
-        const avgLoad = windowSum / windowLength
-        
-        windows.push({
-          startTime: startPoint.timestamp,
-          endTime: endPoint.timestamp,
-          duration: windowLength / 4,
-          avgLoad: Math.round(avgLoad),
-          loadPercent: Math.round((avgLoad / capacity) * 100)
-        })
-      }
-    }
-
-    // Return top 5 windows sorted by duration (longest first)
-    return windows.sort((a, b) => b.duration - a.duration).slice(0, 5)
+    return windows.sort((a, b) => b.duration - a.duration).slice(0, 3)
   }, [forecastData, capacity])
 
-  // Format timestamp for display
   const formatWindowTime = (timestamp: string) => {
     try {
       const date = new Date(timestamp)
-      return date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + 
-             ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     } catch {
       return timestamp
     }
@@ -188,225 +137,210 @@ export function OptimizeTab() {
 
   const handleApply = (id: string) => {
     setAppliedIds(prev => new Set([...prev, id]))
-    toast.success("Optimization applied!")
+    toast.success("SYSTEM_OPTIMIZATION_DEPLOYED")
   }
 
   const handleDismiss = (id: string) => {
     setDismissedIds(prev => new Set([...prev, id]))
   }
 
-  if (!hydrated) {
-    return <div className="h-[80vh] flex items-center justify-center text-[var(--text-muted)]">Loading...</div>
-  }
+  if (!hydrated) return null
 
   if (!forecastInitialized || !plantType) {
     return (
       <div className="h-[70vh] flex flex-col items-center justify-center text-center">
-        <AlertCircle className="w-12 h-12 text-[var(--text-muted)] mb-4" />
-        <h2 className="text-xl font-bold text-[var(--text-primary)] mb-2">No Active Session</h2>
-        <p className="text-sm text-[var(--text-muted)] max-w-sm">Configure a plant in Dashboard to get optimization recommendations.</p>
+        <div className="w-16 h-16 border border-(--border-default) flex items-center justify-center mb-6">
+          <Activity className="w-8 h-8 text-(--text-muted)" />
+        </div>
+        <h2 className="text-[9px] font-black uppercase tracking-[0.1em] font-black text-(--text-primary) uppercase tracking-widest mb-2">SYSTEM_IDLE</h2>
+        <p className="text-[10px] text-(--text-muted) max-w-sm uppercase font-black tracking-widest">
+          Awaiting telemetry injection to begin optimization analysis.
+        </p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-3 animate-fade-in">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl" style={{ backgroundColor: `${plantColor}20` }}>
-            <PlantIcon className="w-6 h-6" style={{ color: plantColor }} />
+    <div className="space-y-6 animate-fade-in p-1">
+      {/* Tab Header */}
+      <div className="flex items-center justify-between border-b border-(--border-default) pb-4">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 border border-(--accent-primary) flex items-center justify-center">
+            <ShieldCheck className="w-6 h-6 text-(--accent-primary)" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[var(--text-primary)]">Optimizations</h2>
-            <p className="text-xs text-[var(--text-muted)]">{plantName} - {plantType?.toUpperCase()}</p>
+            <h2 className="text-[10px] font-black uppercase tracking-[0.2em] font-black text-(--text-primary) uppercase tracking-widest">SYSTEM_OPTIMIZATION</h2>
+            <p className="text-[10px] text-(--text-muted) font-black uppercase mt-0.5 tracking-tighter">
+              {plantName} // NODE_TYPE: {plantType.toUpperCase()}
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 text-xs">
-          <div className="flex items-center gap-1">
-            <DollarSign className="w-3.5 h-3.5 text-[var(--accent-success)]" />
-            <span className="font-semibold">CHF 28K</span>
-            <span className="text-[var(--text-muted)]">potential/mo</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Lightbulb className="w-3.5 h-3.5 text-[var(--accent-warning)]" />
-            <span className="font-semibold">{plantSuggestions.length}</span>
-            <span className="text-[var(--text-muted)]">suggestions</span>
+        <div className="flex gap-4">
+          <div className="px-3 py-1.5 border border-(--border-default) bg-(--surface-elevated)">
+            <span className="text-[9px] font-black text-(--text-muted) uppercase block tracking-widest">POTENTIAL_SAVINGS</span>
+            <span className="text-[9px] font-black uppercase tracking-[0.1em] font-black text-(--grid-nominal) data-mono uppercase">28,420.00 CHF/mo</span>
           </div>
         </div>
       </div>
 
-      {/* Generator Dispatch Table */}
-      <NeuCard variant="flat" padding="sm">
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 mb-2">
-            <Zap className="w-4 h-4 text-[var(--accent-warning)]" />
-            <h3 className="text-sm font-bold text-[var(--text-primary)]">Generator Dispatch</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Generator Dispatch Table */}
+        <div className="glass-panel border border-(--border-default) p-6">
+          <div className="flex items-center gap-3 mb-6">
+            <Zap className="w-4 h-4 text-(--grid-warning)" />
+            <h3 className="text-[10px] font-black text-(--text-primary) uppercase tracking-widest">Generator Dispatch Logic</h3>
           </div>
           
-          {generators && generators.length > 0 ? (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="text-[var(--text-muted)] border-b border-[var(--border-primary)]">
-                      <th className="text-left pb-2 font-medium">Generator</th>
-                      <th className="text-right pb-2 font-medium">Capacity</th>
-                      <th className="text-center pb-2 font-medium">Status</th>
-                      <th className="text-center pb-2 font-medium">Rec.</th>
-                      <th className="text-left pb-2 pl-2 font-medium">Reason</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-primary)]">
-                    {generatorRecommendations.map((rec) => (
-                      <tr key={rec.generator.id} className="group">
-                        <td className="py-2 font-medium text-[var(--text-primary)]">{rec.generator.name}</td>
-                        <td className="py-2 text-right text-[var(--text-muted)]">{rec.generator.capacity} MW</td>
-                        <td className="py-2 text-center">
-                          <div className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${
-                            rec.currentStatus 
-                              ? "bg-[var(--accent-success)]/10 text-[var(--accent-success)]" 
-                              : "bg-[var(--accent-danger)]/10 text-[var(--accent-danger)]"
-                          }`}>
-                            <Power className="w-3 h-3" />
-                            <span>{rec.currentStatus ? "ON" : "OFF"}</span>
-                          </div>
-                        </td>
-                        <td className="py-2 text-center">
-                          <div className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full transition-colors duration-300 ${
-                            rec.recommendedStatus 
-                              ? "bg-[var(--accent-success)]/10 text-[var(--accent-success)]" 
-                              : "bg-[var(--accent-danger)]/10 text-[var(--accent-danger)]"
-                          }`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${
-                              rec.recommendedStatus ? "bg-[var(--accent-success)]" : "bg-[var(--accent-danger)]"
-                            }`} />
-                            <span>{rec.recommendedStatus ? "ON" : "OFF"}</span>
-                          </div>
-                        </td>
-                        <td className="py-2 pl-2 text-[var(--text-muted)] truncate max-w-[150px]">{rec.reason}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              
-              <div className="flex items-center justify-between pt-2 text-xs border-t border-[var(--border-primary)]">
-                <div className="text-[var(--text-muted)]">
-                  Online: <span className="font-medium text-[var(--text-primary)]">{totalOnlineCapacity} MW</span> / {capacity} MW total
-                </div>
-                <div className="text-[var(--text-muted)]">
-                  Recommended: <span className="font-medium text-[var(--text-primary)]">{totalRecommendedCapacity} MW</span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="text-center py-4 text-xs text-[var(--text-muted)]">
-              Configure generators in Dashboard to see dispatch recommendations
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-(--border-default)">
+                  <th className="py-3 text-[9px] font-black text-(--text-muted) uppercase tracking-widest">Identifier</th>
+                  <th className="py-3 text-[9px] font-black text-(--text-muted) uppercase tracking-widest text-center">Current</th>
+                  <th className="py-3 text-[9px] font-black text-(--text-muted) uppercase tracking-widest text-center">Target</th>
+                  <th className="py-3 text-[9px] font-black text-(--text-muted) uppercase tracking-widest text-right">Protocol</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-(--border-default)">
+                {generatorRecommendations.map((rec) => (
+                  <tr key={rec.generator.id} className="hover:bg-(--surface-elevated) transition-colors group">
+                    <td className="py-4">
+                      <span className="text-[10px] font-black text-(--text-primary) tracking-tighter">{rec.generator.name}</span>
+                      <span className="block text-[8px] text-(--text-muted) font-black">{rec.generator.capacity} MW RATING</span>
+                    </td>
+                    <td className="py-4 text-center">
+                      <div className={cn(
+                        "inline-block px-2 py-0.5 text-[8px] font-black tracking-widest",
+                        rec.currentStatus ? "bg-(--grid-nominal)/10 text-(--grid-nominal)" : "bg-(--text-muted)/10 text-(--text-muted)"
+                      )}>
+                        {rec.currentStatus ? "ONLINE" : "OFFLINE"}
+                      </div>
+                    </td>
+                    <td className="py-4 text-center">
+                      <div className={cn(
+                        "inline-block px-2 py-0.5 text-[8px] font-black tracking-widest border",
+                        rec.recommendedStatus ? "border-(--grid-nominal) text-(--grid-nominal)" : "border-(--grid-critical) text-(--grid-critical)"
+                      )}>
+                        {rec.recommendedStatus ? "ONLINE" : "TERMINATE"}
+                      </div>
+                    </td>
+                    <td className="py-4 text-right">
+                      <span className="text-[9px] font-black text-(--text-muted) uppercase tracking-tighter">{rec.reason}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          
+          <div className="mt-6 pt-4 border-t border-(--border-default) flex justify-between">
+            <div className="text-[9px] font-black text-(--text-muted) uppercase tracking-widest">
+              Total Load Utilization: <span className="text-(--text-primary)">{(totalOnlineCapacity / capacity * 100).toFixed(1)}%</span>
             </div>
-          )}
+            <div className="text-[9px] font-black text-(--text-muted) uppercase tracking-widest">
+              Efficiency Gap: <span className={cn(totalOnlineCapacity === totalRecommendedCapacity ? "text-(--grid-nominal)" : "text-(--grid-warning)")}>
+                {Math.abs(totalOnlineCapacity - totalRecommendedCapacity)} MW
+              </span>
+            </div>
+          </div>
         </div>
-      </NeuCard>
 
-      {/* Maintenance Windows */}
-      <NeuCard variant="flat" padding="sm">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-[var(--accent-primary)]" />
-              <h3 className="text-sm font-bold text-[var(--text-primary)]">Maintenance Windows</h3>
-            </div>
-            <span className="text-xs text-[var(--text-muted)]">4h+ low-load periods</span>
+        {/* Maintenance Windows */}
+        <div className="glass-panel border border-(--border-default) p-6">
+          <div className="flex items-center gap-3 mb-6">
+            <Wrench className="w-4 h-4 text-(--accent-primary)" />
+            <h3 className="text-[10px] font-black text-(--text-primary) uppercase tracking-widest">Strategic Maintenance Windows</h3>
           </div>
           
-          {maintenanceWindows.length > 0 ? (
-            <div className="space-y-2">
-              {maintenanceWindows.map((window, idx) => (
-                <div 
-                  key={idx} 
-                  className="flex items-center justify-between p-2 rounded-lg bg-[var(--background-secondary)] hover:bg-[var(--background-tertiary)] transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-1.5 rounded-lg bg-[var(--accent-primary)]/10">
-                      <Calendar className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                    </div>
+          <div className="space-y-4">
+            {maintenanceWindows.map((window, idx) => (
+              <div key={idx} className="border border-(--border-default) bg-(--surface-elevated) p-4 flex items-center justify-between hover:border-(--accent-primary) transition-all">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 border border-(--border-default) flex items-center justify-center">
+                    <Calendar className="w-4 h-4 text-(--text-muted)" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black text-(--text-primary) uppercase tracking-widest">
+                      {formatWindowTime(window.startTime)} - {formatWindowTime(window.endTime)}
+                    </p>
+                    <p className="text-[8px] text-(--text-muted) font-black uppercase mt-1">
+                      ESTIMATED_DURATION: {window.duration} HOURS
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-black text-(--grid-nominal) data-mono tracking-widest">{window.loadPercent}% LOAD</p>
+                  <p className="text-[8px] text-(--text-muted) font-black uppercase mt-1">IDEAL_WINDOW</p>
+                </div>
+              </div>
+            ))}
+            
+            {maintenanceWindows.length === 0 && (
+              <div className="text-center py-12 border border-dashed border-(--border-default)">
+                <AlertCircle className="w-8 h-8 mx-auto text-(--text-muted) opacity-20 mb-2" />
+                <p className="text-[9px] font-black text-(--text-muted) uppercase tracking-widest">No Low-Load Windows Detected</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Suggestion Stream */}
+      <div className="space-y-4">
+        <h3 className="text-[10px] font-black text-(--text-muted) uppercase tracking-[0.2em] px-1">Optimization_Stream</h3>
+        
+        {plantSuggestions.length === 0 ? (
+          <div className="glass-panel border border-(--border-default) p-12 text-center">
+            <ShieldCheck className="w-12 h-12 mx-auto mb-4 text-(--grid-nominal) opacity-50" />
+            <p className="text-[10px] font-black text-(--text-primary) uppercase tracking-widest">All Systems Optimal</p>
+            <p className="text-[8px] text-(--text-muted) uppercase font-black mt-2">Continuous grid monitor active.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3">
+            {plantSuggestions.map((s) => (
+              <div key={s.id} className="glass-panel border border-(--border-default) p-5 hover:border-(--accent-primary) transition-all group">
+                <div className="flex items-center justify-between gap-6">
+                  <div className="flex items-center gap-5 flex-1">
+                    <div className={cn(
+                      "w-1 h-10 shrink-0 shadow-[0_0_10px_currentColor]",
+                      s.priority === "high" ? "bg-(--grid-critical)" : "bg-(--grid-warning)"
+                    )} />
                     <div>
-                      <p className="text-xs font-medium text-[var(--text-primary)]">
-                        {formatWindowTime(window.startTime)}
-                      </p>
-                      <p className="text-[10px] text-[var(--text-muted)]">
-                        to {formatWindowTime(window.endTime)}
-                      </p>
+                      <h4 className="text-[10px] font-black text-(--text-primary) uppercase tracking-widest">{s.title}</h4>
+                      <p className="text-[9px] text-(--text-muted) font-black uppercase mt-1 tracking-tighter">{s.description}</p>
+                    </div>
+                    <div className="ml-auto px-3 py-1 bg-(--grid-nominal)/10 text-(--grid-nominal) text-[9px] font-black uppercase border border-(--grid-nominal)/30 tracking-widest">
+                      {s.impact}
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 text-xs">
-                    <div className="text-center">
-                      <p className="font-semibold text-[var(--text-primary)]">{window.duration}h</p>
-                      <p className="text-[10px] text-[var(--text-muted)]">duration</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="font-semibold text-[var(--accent-success)]">{window.loadPercent}%</p>
-                      <p className="text-[10px] text-[var(--text-muted)]">avg load</p>
-                    </div>
+                  <div className="flex items-center gap-2">
+                    <button 
+                      onClick={() => handleApply(s.id)}
+                      className="px-6 py-2 bg-(--accent-primary) text-(--text-inverted) text-[10px] font-black uppercase tracking-widest hover:shadow-[0_0_15px_var(--accent-primary)] transition-all"
+                    >
+                      DEPLOY
+                    </button>
+                    <button 
+                      onClick={() => handleDismiss(s.id)}
+                      className="w-10 h-10 flex items-center justify-center border border-(--border-default) text-(--text-muted) hover:border-(--grid-critical) hover:text-(--grid-critical) transition-all"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
-                </div>
-              ))}
-              <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">
-                Ideal windows for scheduled maintenance without impacting generation
-              </p>
-            </div>
-          ) : (
-            <div className="text-center py-4 text-xs text-[var(--text-muted)]">
-              No low-load maintenance windows detected in current forecast
-            </div>
-          )}
-        </div>
-      </NeuCard>
-
-      {/* Suggestions List - Compact */}
-      {plantSuggestions.length === 0 ? (
-        <NeuCard variant="flat" padding="lg">
-          <div className="text-center py-8">
-            <CheckCircle className="w-10 h-10 mx-auto mb-3 text-[var(--accent-success)]" />
-            <p className="font-semibold text-[var(--text-primary)]">All caught up!</p>
-            <p className="text-xs text-[var(--text-muted)]">No pending recommendations</p>
-          </div>
-        </NeuCard>
-      ) : (
-        <div className="space-y-2">
-          {plantSuggestions.map((s) => (
-            <NeuCard key={s.id} variant="flat" padding="sm">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <div 
-                    className="w-2 h-8 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: PRIORITY_COLORS[s.priority] }}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium text-sm text-[var(--text-primary)] truncate">{s.title}</p>
-                    <p className="text-xs text-[var(--text-muted)] truncate">{s.description}</p>
-                  </div>
-                  <div className="text-xs text-[var(--accent-success)] font-medium whitespace-nowrap">{s.impact}</div>
-                </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <NeuButton variant="primary" size="sm" onClick={() => handleApply(s.id)}>
-                    Apply
-                  </NeuButton>
-                  <button onClick={() => handleDismiss(s.id)} className="p-1.5 rounded-lg hover:bg-[var(--background-secondary)]">
-                    <X className="w-4 h-4 text-[var(--text-muted)]" />
-                  </button>
                 </div>
               </div>
-            </NeuCard>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
 
-      {/* Applied Count */}
+      {/* Verification Summary */}
       {appliedIds.size > 0 && (
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-          <CheckCircle className="w-3.5 h-3.5 text-[var(--accent-success)]" />
-          <span>{appliedIds.size} optimization{appliedIds.size > 1 ? 's' : ''} applied</span>
+        <div className="flex items-center gap-3 px-4 py-3 border border-(--grid-nominal)/30 bg-(--grid-nominal)/5">
+          <Activity className="w-4 h-4 text-(--grid-nominal)" />
+          <span className="text-[9px] font-black text-(--grid-nominal) uppercase tracking-widest">
+            {appliedIds.size} ACTIVE OPTIMIZATION PROTOCOLS RUNNING
+          </span>
         </div>
       )}
     </div>

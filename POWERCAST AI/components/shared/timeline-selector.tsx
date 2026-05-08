@@ -62,7 +62,7 @@ export function TimelineSelector({
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 neu-flat rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
+        className="flex items-center gap-2 px-3 py-2 glass-panel border border-[var(--border-default)] rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] font-medium text-(--text-secondary) hover:text-(--text-primary) transition-all"
       >
         <Clock className="w-4 h-4" />
         <span>{formatDisplay()}</span>
@@ -81,8 +81,8 @@ export function TimelineSelector({
           />
           
           {/* Dropdown */}
-          <div className="absolute right-0 top-full mt-2 z-50 p-2 neu-raised rounded-xl min-w-[180px] animate-scale-in">
-            <div className="text-xs font-medium text-[var(--text-muted)] px-2 py-1 mb-1">
+          <div className="absolute right-0 top-full mt-2 z-50 p-2 neu-raised rounded-none-none min-w-[180px] animate-scale-in">
+            <div className="text-[9px] font-black uppercase tracking-[0.1em] font-medium text-(--text-muted) px-2 py-1 mb-1">
               Forecast Horizon
             </div>
             <div className="grid grid-cols-2 gap-1">
@@ -91,10 +91,10 @@ export function TimelineSelector({
                   key={preset.label}
                   onClick={() => handleSelect(preset)}
                   className={cn(
-                    "px-3 py-2 rounded-lg text-sm font-medium transition-all",
+                    "px-3 py-2 rounded-none-none text-[10px] font-black uppercase tracking-[0.2em] font-medium transition-all",
                     currentPreset?.label === preset.label
-                      ? "neu-pressed text-[var(--accent-primary)]"
-                      : "hover:bg-[var(--background-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "neu-pressed text-(--accent-primary)"
+                      : "hover:bg-(--background-secondary) text-(--text-secondary) hover:text-(--text-primary)"
                   )}
                 >
                   {preset.label}
