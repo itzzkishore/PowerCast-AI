@@ -128,18 +128,27 @@ class MockDatabase:
                     }
                 )
 
-        # Seed initial optimization suggestions
+        # Seed initial optimization suggestion matching SuggestionResponse schema
         suggestion_id = str(uuid.uuid4())
         cls._suggestions[suggestion_id] = {
             "id": suggestion_id,
             "user_id": user_id,
-            "type": "curtailment",
+            "type": "dispatch",
             "priority": "high",
-            "title": "Solar Curtailment Advised",
-            "description": "High solar generation expected during evening dip. Advise curtailing 200MW from Kamuthi to maintain frequency stability.",
-            "impact_mw": 200.0,
-            "status": "active",
+            "title": "Solar Curtailment Advised (Demo Template)",
+            "description": "High solar generation expected during afternoon surplus. Consider reducing solar injection or exporting surplus to maintain frequency stability. Advisory template only.",
+            "impact_metric": "Curtailment / Stability",
+            "impact_value": "Not computed (demo template)",
+            "confidence": 78.0,
+            "affected_plant_ids": [],
+            "status": "pending",
+            "metadata": {
+                "generated_by": "template",
+                "simulated": True,
+            },
             "created_at": datetime.utcnow().isoformat(),
+            "applied_at": None,
+            "dismissed_at": None,
         }
 
         logger.info(f"Seeded {len(cls._plants)} India-specific demo plants for user {user_id}")

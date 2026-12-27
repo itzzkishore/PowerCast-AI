@@ -13,6 +13,7 @@ websockets==14.1
 
 # Database & Persistence
 supabase>=2.10.0               # Supabase Python client
+pyjwt[crypto]>=2.10.0          # Required for Supabase ES256/RS256 JWKS verification
 asyncpg
 sqlalchemy
 alembic

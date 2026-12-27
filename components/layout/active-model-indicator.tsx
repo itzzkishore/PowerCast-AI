@@ -84,12 +84,19 @@ export function ActiveModelIndicator({ className, compact = false }: ActiveModel
                     lastTrained: targetRegion.trained_at,
                     modelVersion: null
                 });
-                setModelStatus(targetRegion.status === 'loaded' ? 'loaded' : 'idle');
+                setModelStatus(
+                    targetRegion.status === 'loaded' || targetRegion.status === 'available'
+                        ? 'loaded'
+                        : targetRegion.status === 'invalid'
+                            ? 'invalid'
+                            : 'idle'
+                );
             } else {
                 setModelStatus('idle');
             }
         }).catch(err => {
             console.error("Failed to hydrate model status:", err);
+            setModelStatus('unavailable');
         }).finally(() => {
             setHydrated(true);
         });

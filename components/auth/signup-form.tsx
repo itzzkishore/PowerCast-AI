@@ -267,15 +267,7 @@ export function SignupForm() {
 
             {/* Terms */}
             <p className="text-[9px] font-black uppercase tracking-widest text-(--text-tertiary)">
-              By creating an account, you agree to our{" "}
-              <a href="#" className="text-(--accent) hover:underline">
-                Terms of Service
-              </a>{" "}
-              and{" "}
-              <a href="#" className="text-(--accent) hover:underline">
-                Privacy Policy
-              </a>
-              .
+              Accounts are managed by your configured Supabase Auth project.
             </p>
 
             {/* Submit Button */}

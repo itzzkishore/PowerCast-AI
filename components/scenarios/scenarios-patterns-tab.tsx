@@ -60,7 +60,10 @@ export function ScenariosPatternsTab() {
     loadData()
   }, [loadData])
 
-  const scenarioSummary = (scenarios as Record<string, unknown>)?.summary as Record<string, unknown> | undefined
+  const scenarioStats =
+    ((scenarios as Record<string, unknown>)?.statistics as Record<string, unknown> | undefined) ??
+    ((scenarios as Record<string, unknown>)?.summary as Record<string, unknown> | undefined)
+  const scenarioPercentiles = (scenarios as Record<string, unknown>)?.percentiles as Record<string, unknown> | undefined
   const scenarioCount =
     (scenarios as Record<string, unknown>)?.n_scenarios ??
     (Array.isArray((scenarios as Record<string, unknown>)?.scenarios)
@@ -134,11 +137,27 @@ export function ScenariosPatternsTab() {
                   <div className="p-3 bg-(--surface-elevated) border border-(--border-default)">
                     <span className="text-(--text-muted) block text-[8px]">Mean Load</span>
                     <span className="text-base data-mono text-(--text-primary)">
-                      {typeof scenarioSummary?.mean === "number"
-                        ? `${Math.round(scenarioSummary.mean)} MW`
-                        : "Simulated"}
+                      {typeof scenarioStats?.mean === "number"
+                        ? `${Math.round(scenarioStats.mean).toLocaleString()} MW`
+                        : "—"}
                     </span>
                   </div>
+                  {typeof scenarioPercentiles?.p10 === "number" && (
+                    <div className="p-3 bg-(--surface-elevated) border border-(--border-default)">
+                      <span className="text-(--text-muted) block text-[8px]">P10 Draw</span>
+                      <span className="text-base data-mono text-(--text-primary)">
+                        {Math.round(scenarioPercentiles.p10).toLocaleString()} MW
+                      </span>
+                    </div>
+                  )}
+                  {typeof scenarioPercentiles?.p90 === "number" && (
+                    <div className="p-3 bg-(--surface-elevated) border border-(--border-default)">
+                      <span className="text-(--text-muted) block text-[8px]">P90 Draw</span>
+                      <span className="text-base data-mono text-(--text-primary)">
+                        {Math.round(scenarioPercentiles.p90).toLocaleString()} MW
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {strategies.length > 0 && (
                   <div className="space-y-2">

@@ -29,10 +29,18 @@ import { useNavigationStore } from "@/lib/store/navigation-store"
 
 interface GridStatusPayload {
   frequency_hz?: number
+  total_load_mw?: number
   current_load_mw?: number
   load_mw?: number
+  renewable_generation_mw?: number
+  solar_generation_mw?: number
+  wind_generation_mw?: number
+  hydro_generation_mw?: number
+  nuclear_generation_mw?: number
+  net_load_mw?: number
   generation_mw?: number
   total_generation_mw?: number
+  reserve_margin_mw?: number
   reserve_margin_pct?: number
   imbalance_mw?: number
   source?: string
@@ -40,10 +48,19 @@ interface GridStatusPayload {
   timestamp?: string
 }
 
+interface ReserveTier {
+  required_mw?: number
+  available_mw?: number
+  status?: string
+}
+
 interface ReservesPayload {
   primary_mw?: number
   secondary_mw?: number
   tertiary_mw?: number
+  primary_reserve?: ReserveTier
+  secondary_reserve?: ReserveTier
+  tertiary_reserve?: ReserveTier
   total_mw?: number
 }
 
@@ -51,6 +68,9 @@ interface UncertaintyPayload {
   risk_level?: string
   confidence_score?: number
   forecast_error_mw?: number
+  overall?: { risk_level?: string; confidence?: number }
+  solar?: { risk_level?: string; confidence?: number }
+  wind?: { risk_level?: string; confidence?: number }
 }
 
 interface WeatherPayload {
@@ -156,11 +176,28 @@ export function CommandCenter() {
     refreshAll()
   }, [refreshAll])
 
-  const loadMw = gridStatus?.current_load_mw ?? gridStatus?.load_mw ?? null
+  const loadMw = gridStatus?.total_load_mw ?? gridStatus?.current_load_mw ?? gridStatus?.load_mw ?? null
   const freqHz = gridStatus?.frequency_hz ?? null
-  const genMw = gridStatus?.total_generation_mw ?? gridStatus?.generation_mw ?? null
+  const summedGen =
+    gridStatus &&
+    (gridStatus.solar_generation_mw !== undefined ||
+      gridStatus.wind_generation_mw !== undefined ||
+      gridStatus.hydro_generation_mw !== undefined ||
+      gridStatus.nuclear_generation_mw !== undefined)
+      ? (gridStatus.solar_generation_mw ?? 0) +
+        (gridStatus.wind_generation_mw ?? 0) +
+        (gridStatus.hydro_generation_mw ?? 0) +
+        (gridStatus.nuclear_generation_mw ?? 0)
+      : null
+  const genMw = gridStatus?.total_generation_mw ?? gridStatus?.generation_mw ?? summedGen
   const imbalanceMw =
-    gridStatus?.imbalance_mw ?? (loadMw !== null && genMw !== null ? genMw - loadMw : null)
+    gridStatus?.imbalance_mw ??
+    gridStatus?.net_load_mw ??
+    (loadMw !== null && genMw !== null ? genMw - loadMw : null)
+  const primaryReserveMw = reserves?.primary_reserve?.available_mw ?? reserves?.primary_mw ?? null
+  const secondaryReserveMw = reserves?.secondary_reserve?.available_mw ?? reserves?.secondary_mw ?? null
+  const tertiaryReserveMw = reserves?.tertiary_reserve?.available_mw ?? reserves?.tertiary_mw ?? null
+  const overallRiskLevel = uncertainty?.overall?.risk_level ?? uncertainty?.risk_level ?? null
 
   return (
     <div className="space-y-6 animate-fade-in p-1">
@@ -345,15 +382,15 @@ export function CommandCenter() {
             </div>
             <div className="flex justify-between">
               <span className="text-(--text-muted)">Primary</span>
-              <span className="data-mono">{reserves?.primary_mw ?? "—"} MW</span>
+              <span className="data-mono">{primaryReserveMw !== null ? `${primaryReserveMw} MW` : "—"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-(--text-muted)">Secondary</span>
-              <span className="data-mono">{reserves?.secondary_mw ?? "—"} MW</span>
+              <span className="data-mono">{secondaryReserveMw !== null ? `${secondaryReserveMw} MW` : "—"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-(--text-muted)">Tertiary</span>
-              <span className="data-mono">{reserves?.tertiary_mw ?? "—"} MW</span>
+              <span className="data-mono">{tertiaryReserveMw !== null ? `${tertiaryReserveMw} MW` : "—"}</span>
             </div>
           </section>
         </div>
@@ -443,7 +480,7 @@ export function CommandCenter() {
                 <Activity className="w-3.5 h-3.5 text-(--accent-warning)" />
               </div>
               <span className="text-xl data-mono font-black text-(--text-primary) uppercase">
-                {uncertainty?.risk_level ?? "—"}
+                {overallRiskLevel ?? "—"}
               </span>
             </div>
 

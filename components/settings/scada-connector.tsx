@@ -70,9 +70,11 @@ export function ScadaConnector() {
   }
 
   const handleSaveConfig = () => {
-    // In production, save to backend/database
-    localStorage.setItem("scada-config", JSON.stringify(config))
-    toast.success("SCADA configuration saved")
+    // Never persist credentials/passwords in browser localStorage
+    const { password: _omitted, ...safeDraft } = config
+    void _omitted
+    localStorage.setItem("scada-config", JSON.stringify(safeDraft))
+    toast.success("SCADA endpoint draft saved locally (password excluded)")
   }
 
   const updateConfig = (updates: Partial<ScadaConfig>) => {

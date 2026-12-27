@@ -55,6 +55,8 @@ import { UploadFeedbackPanel } from "@/components/data/upload-feedback-panel"
 import { DataQualityIndicator } from "@/components/data/data-quality-indicator"
 import { SystemIntelligenceStatus } from "@/components/dashboard/system-intelligence-status"
 
+import { useNavigationStore } from "@/lib/store/navigation-store"
+
 interface DashboardTabProps {
   onNavigateToForecasts: () => void
 }
@@ -103,6 +105,7 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
   const [editingGenerator, setEditingGenerator] = useState<Generator | null>(null)
 
   const store = usePlantSessionStore()
+  const { setActiveTab } = useNavigationStore()
   const {
     setActiveRegion,
     setModelStatus,
@@ -217,13 +220,24 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
     setValidationWarnings(validation.warnings)
     setMeetsMinHistory(validation.meetsMinHistory)
 
-    // Detect region_code from CSV if present (never silently misroute!)
+    // Detect region_code from CSV if present — reject mixed regions cleanly
     let effectiveRegion = selectedRegion
     if (result.data.length > 0 && result.columns.includes("region_code")) {
-      const csvRegion = String(result.data[0].region_code || "").trim().toUpperCase()
-      if (csvRegion) {
-        effectiveRegion = csvRegion
-        setSelectedRegion(csvRegion)
+      const uniqueRegions = Array.from(
+        new Set(
+          result.data
+            .map((r) => String(r.region_code ?? "").trim().toUpperCase())
+            .filter(Boolean)
+        )
+      )
+      if (uniqueRegions.length > 1) {
+        setValidationErrors((prev) => [
+          ...prev,
+          `CSV contains multiple region codes (${uniqueRegions.join(", ")}). Upload one region per file.`,
+        ])
+      } else if (uniqueRegions.length === 1) {
+        effectiveRegion = uniqueRegions[0]
+        setSelectedRegion(uniqueRegions[0])
       }
     }
 
@@ -998,7 +1012,12 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
               </div>
             </div>
           </NeuCard>
-          <NeuCard variant="raised" padding="md" className="cursor-pointer hover:scale-[1.01] transition-transform">
+          <NeuCard
+            variant="raised"
+            padding="md"
+            className="cursor-pointer hover:scale-[1.01] transition-transform"
+            onClick={() => setActiveTab("optimize")}
+          >
             <div className="flex items-center gap-3">
               <Sparkles className="w-6 h-6 text-(--accent-warning)" />
               <div>

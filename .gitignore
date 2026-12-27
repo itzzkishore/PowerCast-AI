@@ -4,7 +4,7 @@
 /node_modules
 
 # python
-/venv
+venv/
 venv_*/
 __pycache__/
 *.pyc

@@ -2,7 +2,7 @@
 Powercast AI - Assets API Routes
 """
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from typing import Optional, List
 
 from app.services.data_service import DataServiceSingleton
@@ -36,7 +36,8 @@ async def get_assets(
             "availability": value["availability"],
             "status": value["status"],
             "online": value["status"] == "operational",
-            "region": "switzerland",
+            "region": "SOUTH_TN_TNEB",
+            "simulated": True,
         }
         for key, value in assets_data.items()
     ]
@@ -63,7 +64,7 @@ async def get_asset(asset_id: str):
     assets_data = DataServiceSingleton.get_assets()
 
     if asset_id.lower() not in assets_data:
-        return {"error": "Asset not found"}
+        raise HTTPException(status_code=404, detail="Asset not found")
 
     asset = assets_data[asset_id.lower()]
 
@@ -76,7 +77,8 @@ async def get_asset(asset_id: str):
         "availability": asset["availability"],
         "status": asset["status"],
         "online": asset["status"] == "operational",
-        "region": "switzerland",
+        "region": "SOUTH_TN_TNEB",
+        "simulated": True,
     }
 
 
@@ -88,7 +90,7 @@ async def get_asset_forecast(asset_id: str, horizon_hours: int = 24):
     assets_data = DataServiceSingleton.get_assets()
 
     if asset_id.lower() not in assets_data:
-        return {"error": "Asset not found"}
+        raise HTTPException(status_code=404, detail="Asset not found")
 
     asset = assets_data[asset_id.lower()]
 

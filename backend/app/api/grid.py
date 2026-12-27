@@ -36,6 +36,8 @@ async def get_grid_status():
         if grid_data["net_import_mw"] < 0
         else 0,
         "regional_load": {"north": 2500, "south": 2200, "east": 1800, "west": 2100},
+        "source": "simulated",
+        "simulated": True,
     }
 
 
@@ -67,6 +69,8 @@ async def get_reserves():
             "available_mw": 750,
             "status": "Adequate",
         },
+        "source": "simulated",
+        "simulated": True,
     }
 
 
@@ -88,20 +92,24 @@ async def get_uncertainty():
             "factors": ["Stable conditions expected"],
         },
         "overall": {"risk_level": "Medium", "confidence": 0.78},
+        "source": "simulated",
+        "simulated": True,
     }
 
 
 @router.get("/optimization")
 async def get_optimization_status():
     """
-    Get optimization engine status
+    Get simulated optimization engine placeholder status (no live optimizer connected).
     """
     return {
         "timestamp": datetime.now().isoformat(),
-        "status": "ACTIVE",
-        "last_run": datetime.now().isoformat(),
-        "objective_value": 1234567.89,
-        "execution_time_ms": 3240,
-        "constraints_satisfied": True,
-        "recommendations_pending": 3,
+        "status": "SIMULATED",
+        "simulated": True,
+        "last_run": None,
+        "objective_value": None,
+        "execution_time_ms": None,
+        "constraints_satisfied": None,
+        "recommendations_pending": 0,
+        "message": "Simulated placeholder status — no live mathematical dispatch optimizer is connected.",
     }

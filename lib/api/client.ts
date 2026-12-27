@@ -234,7 +234,7 @@ export const api = {
 
     /** POST /api/v1/optimization/generate */
     generate: (count = 6) =>
-      apiClient.post("/api/v1/optimization/generate", null),
+      apiClient.post(`/api/v1/optimization/generate?count=${encodeURIComponent(String(count))}`, null),
 
     /** PATCH /api/v1/optimization/{id}/apply */
     apply: (suggestionId: string) =>

@@ -62,11 +62,11 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
           <div className="ml-auto flex items-center gap-4 border-l border-(--border-default) pl-6 text-[9px] font-black text-(--text-muted) uppercase tracking-widest">
              <div className="flex items-center gap-2">
                 <Terminal className="w-3 h-3" /> 
-                <span className="opacity-60">LINK_SECURE</span>
+                <span className="opacity-60">LOCAL_UI</span>
              </div>
              <div className="flex items-center gap-2">
-                <Activity className="w-3 h-3 text-(--grid-nominal)" />
-                <span className="text-(--grid-nominal)">TX_ACTIVE</span>
+                <Activity className="w-3 h-3 text-(--accent-warning)" />
+                <span className="text-(--accent-warning)">NO_LIVE_SCADA</span>
              </div>
           </div>
         </div>

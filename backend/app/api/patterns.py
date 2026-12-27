@@ -1,7 +1,7 @@
 """
 Powercast AI - Patterns API Routes (Adaptive Learning)
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from app.services.data_service import DataServiceSingleton
 
@@ -75,10 +75,11 @@ async def get_pattern_details(pattern_id: str):
     pattern = next((p for p in patterns if p['id'] == pattern_id), None)
     
     if pattern is None:
-        return {"error": "Pattern not found"}
-    
-    # Add detailed information
-    pattern['details'] = {
+        raise HTTPException(status_code=404, detail="Pattern not found")
+
+    # Copy before attaching details so shared state is not mutated
+    pattern_copy = dict(pattern)
+    pattern_copy['details'] = {
         "trigger_conditions": {
             "temperature_threshold": "> 28°C",
             "time_range": "06:00 - 10:00",
@@ -92,7 +93,8 @@ async def get_pattern_details(pattern_id: str):
             "mape_before": 8.5,
             "mape_after": 3.2,
             "improvement": "62%"
-        }
+        },
+        "simulated": True,
     }
-    
-    return pattern
+
+    return pattern_copy

@@ -315,5 +315,37 @@ class TestProtectedRouteCoverage(unittest.TestCase):
         self.assertGreaterEqual(checked, 20)
 
 
+class TestStabilizationContracts(unittest.TestCase):
+    """Regression tests for live defects discovered during stabilization audit."""
+
+    def test_mock_seeded_suggestions_validate_against_schema(self):
+        from app.api.optimization import SuggestionResponse
+        from app.core.supabase import MockDatabase
+
+        MockDatabase._suggestions.clear()
+        MockDatabase.seed_demo_data(user_id="demo-user")
+        self.assertGreaterEqual(len(MockDatabase._suggestions), 1)
+        for s in MockDatabase._suggestions.values():
+            validated = SuggestionResponse(**s)
+            self.assertEqual(validated.status.value, "pending")
+            self.assertGreaterEqual(validated.confidence, 0)
+
+    def test_assets_patterns_and_grid_contracts_are_honest(self):
+        client = TestClient(app)
+
+        assets = client.get("/api/v1/assets").json()
+        self.assertGreater(assets["count"], 0)
+        self.assertTrue(all(a["region"] == "SOUTH_TN_TNEB" for a in assets["assets"]))
+        self.assertTrue(all(a["simulated"] is True for a in assets["assets"]))
+        self.assertEqual(client.get("/api/v1/assets/does-not-exist").status_code, 404)
+
+        self.assertEqual(client.get("/api/v1/patterns/does-not-exist").status_code, 404)
+
+        grid_opt = client.get("/api/v1/grid/optimization").json()
+        self.assertEqual(grid_opt["status"], "SIMULATED")
+        self.assertTrue(grid_opt["simulated"])
+        self.assertIsNone(grid_opt["objective_value"])
+
+
 if __name__ == "__main__":
     unittest.main()

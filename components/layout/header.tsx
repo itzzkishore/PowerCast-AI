@@ -20,7 +20,7 @@ const TABS: { id: TabId; label: string; icon: React.ComponentType<{ className?: 
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
-  const { user, signOut } = useAuth()
+  const { user, isDemoMode, isAuthenticated, signOut } = useAuth()
   const { activeTab, setActiveTab } = useNavigationStore()
 
   const handleLogout = async () => {
@@ -106,7 +106,11 @@ export function Header() {
                   </div>
 
                   <p className="px-3 py-1.5 text-[9px] font-bold uppercase tracking-widest text-(--text-muted)">
-                    Demo Session Mode
+                    {isDemoMode
+                      ? "Demo Session Mode (Local Dev)"
+                      : isAuthenticated
+                        ? "Authenticated Session"
+                        : "Signed Out"}
                   </p>
 
                   <div className="my-1 border-t border-(--border-default)" />

@@ -150,12 +150,9 @@ export function LoginForm() {
 
             {/* Forgot Password */}
             <div className="flex justify-end">
-              <Link
-                href="/forgot-password"
-                className="text-[10px] font-black uppercase tracking-widest text-(--accent) hover:underline"
-              >
-                Forgot password?
-              </Link>
+              <span className="text-[10px] font-black uppercase tracking-widest text-(--text-tertiary)">
+                Password reset via Supabase Auth when configured
+              </span>
             </div>
 
             {/* Submit Button */}

@@ -96,7 +96,9 @@ export function ChatAssistant() {
       if (!response.ok) {
         if (response.status === 503) {
           setApiConfigured(false)
-          setError("ENGINE_AUTH_FAILURE: API_KEY_MISSING")
+          setError("GROQ_API_KEY missing in .env.local")
+        } else if (response.status === 401) {
+          setError("Authentication required: sign in or enable dev demo mode")
         } else {
           setError(data.message || data.error || "STREAM_INTERRUPTION")
         }
@@ -169,7 +171,7 @@ export function ChatAssistant() {
             {apiConfigured === false && (
               <div className="p-4 border border-(--grid-critical) bg-(--grid-critical)/5 text-[9px] font-black text-(--grid-critical) uppercase tracking-widest flex items-start gap-3">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <p>CRITICAL: GEMINI_API_CORE NOT INITIALIZED. CHECK SYSTEM ENVIRONMENT VARIABLES.</p>
+                <p>GROQ_API_KEY NOT SET. ADD GROQ_API_KEY TO .ENV.LOCAL TO ENABLE AI CHAT.</p>
               </div>
             )}
 

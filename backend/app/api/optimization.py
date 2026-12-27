@@ -417,8 +417,8 @@ async def get_optimization_summary(user_id: str = Depends(get_current_user_id)):
         applied_count=len(applied),
         dismissed_count=len(dismissed),
         high_priority_count=len(high_priority),
-        estimated_savings="₹45 Lakh/month",
-        efficiency_gain="+7.3%",
+        estimated_savings="Not computed (advisory only)",
+        efficiency_gain="N/A",
     )
 
 
