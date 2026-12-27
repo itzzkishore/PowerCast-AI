@@ -68,7 +68,8 @@ export function ActiveModelIndicator({ className, compact = false }: ActiveModel
         api.forecasts.regions().then((res: any) => {
             if (res.regions && res.regions.length > 0) {
                 const regions = res.regions as any[];
-                let targetRegion = regions[0];
+                let targetRegion =
+                    regions.find((r) => r.region_code === "SOUTH_TN_TNEB") ?? regions[0];
                 
                 // Try to preserve current region if it exists in backend
                 const currentCode = useModelStore.getState().activeRegion?.code;

@@ -597,7 +597,10 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
             {/* Name + Capacity */}
             <div className="grid grid-cols-2 gap-2 mb-3">
               <input
+                id="plant-name"
+                name="plantName"
                 type="text"
+                aria-label="Plant name"
                 value={plantName}
                 onChange={(e) => setPlantName(e.target.value)}
                 placeholder="Plant name"
@@ -605,7 +608,10 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
               />
               <div className="relative">
                 <input
+                  id="plant-capacity-mw"
+                  name="capacityMw"
                   type="number"
+                  aria-label="Plant capacity in MW"
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value === "" ? "" : Number(e.target.value))}
                   min={1}
@@ -638,6 +644,8 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                 </span>
               </div>
               <select
+                id="grid-region"
+                name="gridRegion"
                 value={selectedRegion}
                 onChange={(e) => setSelectedRegion(e.target.value)}
                 aria-label="Grid Region"
@@ -700,6 +708,9 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <select
+                  id="plant-location"
+                  name="location"
+                  aria-label="Plant location"
                   value={PRESET_LOCATIONS.find((p) => p.name === locationName)?.name || "Custom"}
                   onChange={(e) => {
                     const preset = PRESET_LOCATIONS.find((p) => p.name === e.target.value)
@@ -722,14 +733,20 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
                 {locationName === "Custom" ? (
                   <div className="grid grid-cols-2 gap-2">
                     <input
+                      id="plant-latitude"
+                      name="latitude"
                       type="number"
+                      aria-label="Latitude"
                       value={latitude}
                       onChange={(e) => setLatitude(e.target.value === "" ? "" : Number(e.target.value))}
                       placeholder="Lat"
                       className="px-2 py-2 bg-(--surface-elevated) border border-(--border-default) rounded-none text-[10px] font-black uppercase tracking-widest text-(--text-primary) focus:outline-none"
                     />
                     <input
+                      id="plant-longitude"
+                      name="longitude"
                       type="number"
+                      aria-label="Longitude"
                       value={longitude}
                       onChange={(e) => setLongitude(e.target.value === "" ? "" : Number(e.target.value))}
                       placeholder="Lon"
@@ -840,7 +857,10 @@ export function DashboardTab({ onNavigateToForecasts }: DashboardTabProps) {
               )}
             >
               <input
+                id="historical-csv-upload"
+                name="historicalCsv"
                 type="file"
+                aria-label="Upload historical CSV file"
                 accept=".csv"
                 onChange={handleFileSelect}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"

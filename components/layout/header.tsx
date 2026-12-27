@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Zap, Menu, X, User, LogOut, LayoutDashboard, TrendingUp, Sparkles, ShieldCheck, Factory, Layers } from "lucide-react"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { useAuth } from "@/lib/hooks/use-auth"
@@ -20,8 +20,27 @@ const TABS: { id: TabId; label: string; icon: React.ComponentType<{ className?: 
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
   const { user, isDemoMode, isAuthenticated, signOut } = useAuth()
   const { activeTab, setActiveTab } = useNavigationStore()
+
+  useEffect(() => {
+    if (!isProfileMenuOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsProfileMenuOpen(false)
+    }
+    const handleClickOutside = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setIsProfileMenuOpen(false)
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown)
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown)
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [isProfileMenuOpen])
 
   const handleLogout = async () => {
     await signOut()
@@ -82,7 +101,7 @@ export function Header() {
             </div>
 
             {/* User Profile - Desktop */}
-            <div className="relative hidden md:block">
+            <div ref={profileMenuRef} className="relative hidden md:block">
               <button
                 onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                 aria-label="Open operator profile menu"
