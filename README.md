@@ -183,7 +183,33 @@ Diagnostic benchmark executed in [`backend/ml/experiments/run_stage3_1_diagnosti
 
 ## Original Capstone Hardware Setup
 
-> **Version Distinction Note:** The hardware prototype below was built and documented in the **original college capstone report** (paired with an earlier FastAPI + Streamlit dashboard). This repository contains the **refurbished v1.0 software platform** (Next.js 15 + FastAPI + validated CSV ingestion + Groq LLM + optional Supabase Auth/RLS). Live ESP32/SCADA streaming is **not** connected in this v1.0 web codebase.
+> **Version Distinction Note:** The hardware prototype and circuit architecture below were built and documented in Chapter 4 of the **original college capstone report** (paired with an earlier FastAPI + Streamlit dashboard). This repository contains the **refurbished v1.0 software platform** (Next.js 15 + FastAPI + validated CSV ingestion + Groq LLM + optional Supabase Auth/RLS). Live ESP32/SCADA streaming is **not** connected in this v1.0 web codebase.
+
+### Hardware Connection Block Diagram (Report Fig. 4.1)
+
+```mermaid
+flowchart LR
+    classDef ac fill:#1E293B,stroke:#F59E0B,stroke-width:2px,color:#ffffff
+    classDef sens fill:#0F766E,stroke:#2DD4BF,stroke-width:1.5px,color:#ffffff
+    classDef mcu fill:#0C203A,stroke:#38BDF8,stroke-width:2px,color:#ffffff
+    classDef api fill:#153052,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+
+    AC["AC Source &amp; Load<br/>(Test Bulb / Appliance)"]:::ac -->|"Series (Live Line)"| ACS["ACS712<br/>Current Sensor<br/>(5A, 185 mV/A)"]:::sens
+    AC -. "Parallel (Mains Voltage)" .-> ZMPT["ZMPT101B<br/>Voltage Sensor<br/>(Isolated Transformer)"]:::sens
+    PSU["5V DC Power Supply"]:::ac -->|"VIN / GND"| ESP["ESP32 Dev Board<br/>240 MHz · 12-bit ADC · Wi-Fi"]:::mcu
+    ACS -->|"Analog OUT → GPIO34"| ESP
+    ZMPT -->|"Analog OUT → GPIO35"| ESP
+    ESP -->|"JSON over Wi-Fi<br/>P = V_RMS × I_RMS × cos(φ)"| BE["FastAPI Backend<br/>(Capstone v0 Pipeline)"]:::api
+```
+
+### Bench-Top Prototype (Report Fig. 4.8)
+
+<div align="center">
+  <img src="assets/hardware/01-esp32-hardware-prototype.jpg" alt="Original ESP32 bench-top hardware prototype for PowerCast AI capstone" width="80%">
+  <p><em><strong>Original Capstone Hardware Prototype:</strong> Compact bench-top ESP32 setup using a breadboard for low-voltage signal paths, indicator LED test loads, and isolated sensor interfacing as documented in Chapter 4 of the college report.</em></p>
+</div>
+
+### Components & Implementation Summary (Report Chapters 2 & 4)
 
 | Component | Spec / Role | Connection |
 |---|---|---|
@@ -193,7 +219,10 @@ Diagnostic benchmark executed in [`backend/ml/experiments/run_stage3_1_diagnosti
 | **AC Test Load** | Resistive bulb test load (report discusses mixed resistive-inductive profiling) | Connected downstream of ACS712 |
 | **Power & Prototyping** | Regulated `5 V DC` supply, breadboard, jumper wires, USB cable | Low-voltage logic isolated from mains wiring |
 
-- **On-device measurement:** Samples AC voltage/current via ESP32 ADCs, computes active power using `P = V_RMS × I_RMS × cos(φ)`, and transmits JSON readings over Wi-Fi.
+**Hardware Implementation (from the Capstone Report):**
+- One ESP32 core continuously samples analog voltage and current waveforms through the internal 12-bit ADCs while the second core handles IEEE 802.11 b/g/n Wi-Fi communication.
+- Active power is computed on-device using `P = V_RMS × I_RMS × cos(φ)` (accounting for lagging power factor on mixed resistive-inductive loads).
+- Measurements are serialized as JSON payloads and transmitted over Wi-Fi to the backend API, while keeping the ESP32 centered between sensor modules to shorten analog wiring and reduce mains/RF EMI.
 
 ---
 
@@ -202,7 +231,9 @@ Diagnostic benchmark executed in [`backend/ml/experiments/run_stage3_1_diagnosti
 ```text
 PowerCast-AI/
 ├── app/                         # Next.js 15 App Router pages & API routes (/api/chat, /api/weather, /api/forecast)
-├── assets/screenshots/          # README UI screenshots (Command Center & Dashboard)
+├── assets/
+│   ├── screenshots/             # README UI screenshots (Forecasts, Command Center & Dashboard)
+│   └── hardware/                # Original ESP32 capstone prototype photo
 ├── components/                  # Modular UI components (command center, dashboard, forecasts, plants, scenarios, optimize)
 ├── lib/                         # API client, Zustand stores, CSV parser/validator, Supabase helpers
 ├── __tests__/                   # Frontend Jest suites (21 tests across 5 suites)
