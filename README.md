@@ -1,13 +1,13 @@
 <div align="center">
 
-<h1>PowerCast AI — Electricity Load Forecasting &amp; Grid Analytics</h1>
+<h1>PowerCast AI — Short-Term Grid-Level Load Forecasting System Using a Multi-Horizon Ensemble with XGBoost</h1>
 
 <p>
-  <strong>Final-Year Electrical &amp; Electronics Engineering (EEE) Capstone Project — an end-to-end 15-minute electricity demand forecasting and analytics platform built with 96 direct XGBoost regressors, conformal uncertainty intervals, FastAPI, Next.js 15, Groq LLM, and optional Supabase persistence.</strong>
+  <strong>Published Final-Year Electrical &amp; Electronics Engineering (EEE) Capstone Project — an end-to-end 15-minute electricity demand forecasting and analytics platform built with 96 direct XGBoost regressors, conformal uncertainty intervals, FastAPI, Next.js 15, Groq LLM, and optional Supabase persistence.</strong>
 </p>
 
 <p>
-  <sub><em>Published final-year journal project (v1.0) — combining applied multi-horizon ML forecasting with a full-stack web command center.</em></sub>
+  <sub><em>Refurbished v1.0 software codebase accompanying the original college capstone report (which also documented an ESP32 IoT hardware sensing prototype).</em></sub>
 </p>
 
 <p>
@@ -27,8 +27,8 @@
   <a href="#system-architecture">Architecture</a> •
   <a href="#xgboost-model-architecture">XGBoost Details</a> •
   <a href="#model-evaluation-results">ML Results</a> •
+  <a href="#original-capstone-hardware-setup">Hardware</a> •
   <a href="#quick-start">Quick Start</a> •
-  <a href="#docker-configuration">Docker</a> •
   <a href="#limitations">Limitations</a>
 </p>
 
@@ -178,6 +178,22 @@ Diagnostic benchmark executed in [`backend/ml/experiments/run_stage3_1_diagnosti
 **Key Takeaways:**
 - Residual learning (`target = load[t+h] - load[t+h-96]`) + finite-sample split conformal calibration reduced MAE by **19.2%** vs. the original artifact, improved `Q90` coverage from **`77.27%` → `90.94%`**, and outperformed `seasonal_naive_24h` at the `15m` horizon (`1.745%` vs. `2.114%`).
 - Because the diagnostic dataset is unverified, experimental V2 artifacts were **not** promoted to production.
+
+---
+
+## Original Capstone Hardware Setup
+
+> **Version Distinction Note:** The hardware prototype below was built and documented in the **original college capstone report** (paired with an earlier FastAPI + Streamlit dashboard). This repository contains the **refurbished v1.0 software platform** (Next.js 15 + FastAPI + validated CSV ingestion + Groq LLM + optional Supabase Auth/RLS). Live ESP32/SCADA streaming is **not** connected in this v1.0 web codebase.
+
+| Component | Spec / Role | Connection |
+|---|---|---|
+| **ESP32 Dev Board** | 240 MHz dual-core Xtensa LX6, 12-bit SAR ADCs, integrated Wi-Fi | Central controller & JSON transmitter (`5 V DC` supply) |
+| **ACS712 Current Sensor** | Hall-effect isolated AC current sensing (`5 A` variant, `185 mV/A`) | Wired in **series** with live AC line → **`GPIO34`** |
+| **ZMPT101B Voltage Sensor** | Toroidal isolation transformer for scaled-down AC voltage | Wired in **parallel** with AC load → **`GPIO35`** |
+| **AC Test Load** | Resistive bulb test load (report discusses mixed resistive-inductive profiling) | Connected downstream of ACS712 |
+| **Power & Prototyping** | Regulated `5 V DC` supply, breadboard, jumper wires, USB cable | Low-voltage logic isolated from mains wiring |
+
+- **On-device measurement:** Samples AC voltage/current via ESP32 ADCs, computes active power using `P = V_RMS × I_RMS × cos(φ)`, and transmits JSON readings over Wi-Fi.
 
 ---
 
