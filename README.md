@@ -1,13 +1,13 @@
 <div align="center">
 
-<h1>GridSense AI — Electricity Load Forecasting &amp; Grid Analytics</h1>
+<h1>PowerCast AI — Electricity Load Forecasting &amp; Grid Analytics</h1>
 
 <p>
   <strong>Final-Year Electrical &amp; Electronics Engineering (EEE) Capstone Project — an end-to-end 15-minute electricity demand forecasting and analytics platform built with 96 direct XGBoost regressors, conformal uncertainty intervals, FastAPI, Next.js 15, Groq LLM, and optional Supabase persistence.</strong>
 </p>
 
 <p>
-  <sub><em>Archived capstone edition (v1.0, repo: PowerCast-AI) — kept separate from future production-focused AI/ML portfolio iterations.</em></sub>
+  <sub><em>Published final-year journal project (v1.0) — combining applied multi-horizon ML forecasting with a full-stack web command center.</em></sub>
 </p>
 
 <p>
@@ -40,7 +40,7 @@
 
 <div align="center">
 
-<img src="assets/screenshots/03-forecasts-waveform.png" alt="GridSense AI 96-Step XGBoost Load Forecast Waveform with Q10-Q90 Conformal Band" width="96%">
+<img src="assets/screenshots/03-forecasts-waveform.png" alt="PowerCast AI 96-Step XGBoost Load Forecast Waveform with Q10-Q90 Conformal Band" width="96%">
 <p><em><strong>24-Hour XGBoost Load Forecast (Real Backend Inference):</strong> 96 × 15-minute point predictions with shaded <code>Q10–Q90</code> (nominal 90%) conformal uncertainty band generated from a 672-row synthetic <code>SOUTH_TN_TNEB</code> test CSV.</em></p>
 
 </div>
@@ -48,11 +48,11 @@
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="assets/screenshots/01-command-center.png" alt="GridSense AI Command Center view" width="100%">
+      <img src="assets/screenshots/01-command-center.png" alt="PowerCast AI Command Center view" width="100%">
       <p><sub><strong>Command Center (Overview):</strong> Real FastAPI health check (<code>API: ONLINE</code>, <code>ML MODEL: LOADED</code>, <code>DATABASE: MOCK / OFF</code>), live <strong>OpenWeather</strong> telemetry (Chennai), and clearly labeled simulated grid load curve &amp; frequency.</sub></p>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="assets/screenshots/02-dashboard-upload.png" alt="GridSense AI Dashboard CSV Upload and Region Selection" width="100%">
+      <img src="assets/screenshots/02-dashboard-upload.png" alt="PowerCast AI Dashboard CSV Upload and Region Selection" width="100%">
       <p><sub><strong>Dashboard (CSV Upload &amp; Inference):</strong> Regional XGBoost model selector (<code>SOUTH_TN_TNEB [.bak]</code> / <code>SWISS_GRID [.bak]</code>), plant metadata inputs, and validated 672-row 15-minute CSV dropzone.</sub></p>
     </td>
   </tr>
@@ -62,7 +62,7 @@
 
 ## Project Overview
 
-**GridSense AI** *(Final-Year EEE Capstone)* forecasts regional electrical load **24 hours ahead** at **15-minute resolution** (`96` direct forecast steps) from the preceding **7 days** (`672` consecutive observations) of historical demand data.
+**PowerCast AI** *(Final-Year EEE Capstone)* forecasts regional electrical load **24 hours ahead** at **15-minute resolution** (`96` direct forecast steps) from the preceding **7 days** (`672` consecutive observations) of historical demand data.
 
 Key engineering highlights:
 - **Direct Multi-Horizon ML Pipeline:** 96 horizon-specific XGBoost regressors per regional model (`SOUTH_TN_TNEB` in `Asia/Kolkata`, `SWISS_GRID` in `Europe/Zurich`) with 21 engineered lag, rolling, and calendar features.
