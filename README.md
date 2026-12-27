@@ -1,184 +1,224 @@
-# Powercast AI — Regional Electricity Load Forecasting & Decision Support
+<div align="center">
 
-Powercast AI is a full-stack electricity load forecasting and grid analysis application combining a **Next.js (React 19 + TypeScript)** frontend dashboard, a **FastAPI** backend, optional **Supabase (PostgreSQL + Auth + RLS)** persistence, and local **XGBoost** 96-step (24-hour, 15-minute resolution) forecasting models with split conformal uncertainty intervals.
+<h1>GridSense AI — Electricity Load Forecasting &amp; Grid Analytics</h1>
 
-> **Important Honesty & Data Provenance Notice:**
-> - **Real ML Inference Path:** CSV Upload → Validation (`DataSanitizer`) → Storage (`uploads` + `forecast_data`, or explicit direct non-persisted CSV mode) → Chronological 672-sample Window Check → Regional XGBoost Inference (96 horizons) → FastAPI JSON → Next.js Dashboard.
-> - **Simulated / Demo Modules:** Grid telemetry (frequency, generation mix, IEX prices), SCADA/ESP32 connector status, scenarios, patterns, and fallback weather/optimization templates are **explicitly simulated** unless live external services are configured.
-> - **ML Evaluation Caveat:** Existing `.joblib.bak` model artifacts (`SOUTH_TN_TNEB`, `SWISS_GRID`) lack complete original training datasets/logs in this repository. Diagnostic testing on an unverified 6-month Tamil Nadu dataset (`STAGE_3_1_XGBOOST_V2_DIAGNOSTIC_RESULTS.md`) showed baseline limitations for the legacy `SOUTH_TN_TNEB` artifact. **Do not claim verified operational utility accuracy** without retraining and validating on verified telemetry.
+<p>
+  <strong>Final-Year Electrical &amp; Electronics Engineering (EEE) Capstone Project — an end-to-end 15-minute electricity demand forecasting and analytics platform built with 96 direct XGBoost regressors, conformal uncertainty intervals, FastAPI, Next.js 15, Groq LLM, and optional Supabase persistence.</strong>
+</p>
+
+<p>
+  <sub><em>Archived capstone edition (v1.0, repo: PowerCast-AI) — kept separate from future production-focused AI/ML portfolio iterations.</em></sub>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10-0C203A?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10">
+  <img src="https://img.shields.io/badge/XGBoost-3.2.0-0F766E?style=for-the-badge" alt="XGBoost 3.2.0">
+  <img src="https://img.shields.io/badge/FastAPI-0.115.0-0F766E?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI 0.115.0">
+  <img src="https://img.shields.io/badge/Next.js-15.5.31-0C203A?style=for-the-badge&logo=nextdotjs&logoColor=2DD4BF" alt="Next.js 15.5.31">
+  <img src="https://img.shields.io/badge/TypeScript-5-153052?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Groq_LLM-gpt--oss--120b-1E406B?style=for-the-badge" alt="Groq LLM">
+  <img src="https://img.shields.io/badge/Supabase-Optional_Auth_%26_RLS-0F766E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase">
+  <img src="https://img.shields.io/badge/Docker-Ready-0C203A?style=for-the-badge&logo=docker&logoColor=2DD4BF" alt="Docker">
+</p>
+
+<p>
+  <a href="#project-overview">Overview</a> •
+  <a href="#real-vs-simulated-features">Features</a> •
+  <a href="#system-architecture">Architecture</a> •
+  <a href="#model-evaluation-results">ML Results</a> •
+  <a href="#repository-structure">Structure</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#docker-configuration">Docker</a> •
+  <a href="#limitations">Limitations</a>
+</p>
+
+</div>
 
 ---
 
-## Architecture
+## Project Overview
 
+**GridSense AI** *(Final-Year EEE Capstone)* forecasts regional electrical load **24 hours ahead** at **15-minute resolution** (`96` direct forecast steps) from the preceding **7 days** (`672` consecutive observations) of historical demand data.
+
+Key engineering highlights:
+- **Direct Multi-Horizon ML Pipeline:** 96 horizon-specific XGBoost regressors per regional model (`SOUTH_TN_TNEB` in `Asia/Kolkata`, `SWISS_GRID` in `Europe/Zurich`) with 21 engineered lag, rolling, and calendar features.
+- **Strict Input Validation & Zero Silent Mock Fallback:** Rejects wrong columns (`HTTP 422`), short windows (`HTTP 400`), duplicates, gaps, and non-finite values instead of fabricating predictions.
+- **Conformal Uncertainty Intervals:** Outputs `Q10`–`Q90` uncertainty bounds around every predicted step.
+- **Honest Health & Telemetry Separation:** Distinguishes real FastAPI health, loaded XGBoost artifacts, and live OpenWeather data from clearly labeled simulated grid/demo views.
+- **Live LLM Grid Assistant:** Context-aware chat powered by **Groq** (`openai/gpt-oss-120b`) for power grid questions and forecast interpretation.
+- **Security Foundation:** Supabase JWT/JWKS verification, ownership checks, and strict SQL RLS migrations (with an explicit dev-only local demo mode for zero-login testing).
+
+---
+
+## Real vs. Simulated Features
+
+Every tab in the UI explicitly labels its data source so simulated demos are never misrepresented as live utility telemetry:
+
+| Module / Tab | Purpose | Data Source |
+|---|---|---|
+| **Dashboard** | Regional model selector, 672-row CSV upload, XGBoost trigger | **REAL** (FastAPI validation + XGBoost inference) |
+| **Forecasts** | Interactive 24-hour (`96`-step) waveform & `Q10`–`Q90` band | **REAL** (direct XGBoost output) |
+| **Command** | System overview, health check, weather, sample daily curve | **Mixed:** Health & OpenWeather **REAL**; grid frequency/reserves **SIMULATED** |
+| **AI Chat (`>_`)** | Grid operations & forecasting Q&A | **REAL** (Groq `openai/gpt-oss-120b`) |
+| **Plants** | Plant asset CRUD demo | **Mock / in-memory** (Supabase optional) |
+| **Scenarios** | 200-sample Monte Carlo draws & static pattern catalog | **SIMULATED** |
+| **Optimize** | Advisory recommendation cards (template / Groq) | **Advisory only** (no SCADA/generator control) |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    classDef fe fill:#0C203A,stroke:#2DD4BF,stroke-width:2px,color:#ffffff
+    classDef api fill:#0F766E,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef ml fill:#153052,stroke:#38BDF8,stroke-width:2px,color:#ffffff
+    classDef ext fill:#1E293B,stroke:#94A3B8,stroke-width:1.5px,color:#ffffff
+
+    UI["Next.js 15 Dashboard<br/>(TypeScript + Recharts)"]:::fe --> API["FastAPI Backend<br/>Validation &amp; Routing"]:::api
+    API --> FE["21-Feature Pipeline<br/>(672 × 15-min window)"]:::ml
+    FE --> XGB["96 XGBoost Regressors<br/>+ Conformal Q10–Q90"]:::ml
+    XGB --> API
+    API --> UI
+    UI --> GROQ["Groq LLM<br/>(openai/gpt-oss-120b)"]:::ext
+    UI --> WX["OpenWeather API<br/>(Live Weather)"]:::ext
+    API -. "Optional" .-> SB["Supabase<br/>(Postgres + Auth + RLS)"]:::ext
 ```
-Next.js 15 Frontend (port 3000)
-  ├── Dashboard & Command Center (explicitly labels real vs. simulated data)
-  ├── CSV Upload & Data Pipeline (strict validation, no silent mock fallback)
-  ├── Forecasts (96-step XGBoost load forecast + Q10/Q90 conformal bounds)
-  ├── Plants, Optimization, Grid, Weather, Scenarios & Patterns
-  └── Supabase Auth + Server-Side Session Checks (/api/chat, middleware.ts)
-          │  (Authorization: Bearer <Supabase JWT>)
-          ▼
-FastAPI Backend (port 8000)
-  ├── JWT Verification (ES256/RS256 via JWKS or legacy HS256 secret)
-  ├── Ownership Checks (explicit user_id filtering, even on service_role)
-  ├── Model Registry & Inference (SOUTH_TN_TNEB & SWISS_GRID .joblib.bak)
-  ├── Data Sanitizer & Real Data Store (strict 672 × 15-min continuity)
-  └── Optional Integrations: Supabase, OpenWeather, Groq LLM
+
+---
+
+## Model Evaluation Results
+
+Diagnostic benchmark executed with **strict chronological splits**, **96-step purge gaps** between every boundary, train-only preprocessing, and held-out test evaluation (`n = 2,464` windows) on a recovered **unverified** 6-month Tamil Nadu dataset (`17,472` rows):
+
+> **Dataset Provenance Note:** The recovered diagnostic CSV is **not** verified TANTRANSCO/TNEB utility telemetry. These metrics are reported transparently for engineering benchmarking — not as live operational accuracy guarantees.
+
+| Method | MAPE (%) | MAE (MW) | RMSE (MW) | Q90 Coverage |
+|---|---:|---:|---:|---:|
+| Persistence baseline | `19.61%` | `2,455.7` | `3,024.7` | — |
+| **Seasonal naive (24h)** | **`2.12%`** | **`265.6`** | **`331.6`** | — |
+| Seasonal naive (168h) | `2.16%` | `270.7` | `334.7` | — |
+| Existing `SOUTH_TN_TNEB.joblib.bak` | `2.54%` | `329.8` | `402.4` | `77.3%` *(under-covered)* |
+| **Diagnostic V2 Residual XGBoost + Weather** | `2.12%` | `266.3` | `332.6` | **`90.9%` *(calibrated)*** |
+
+**Key Engineering Takeaways:**
+- Reproducible residual-learning (`target = load[t+h] - load[t+h-96]`) + finite-sample split conformal calibration reduced MAE by **19.2%** versus the original `.joblib.bak` artifact and achieved **90.9%** empirical `Q90` coverage (beating the 24h baseline at the 15-minute horizon: `1.75%` vs `2.11%`).
+- `SWISS_GRID` artifact metadata records `0.91%` MAPE historically, though its original training dataset is absent from the repository and is treated as unverified historical metadata.
+- Reproducible diagnostic code & metrics: [`backend/ml/experiments/run_stage3_1_diagnostic.py`](backend/ml/experiments/run_stage3_1_diagnostic.py) and [`results.json`](backend/ml/experiments/stage3_1_v2_diagnostic/results.json).
+
+---
+
+## Repository Structure
+
+```text
+PowerCast-AI/
+├── app/                         # Next.js 15 App Router pages & API routes (/api/chat, /api/weather, /api/forecast)
+├── components/                  # Modular UI components (command center, dashboard, forecasts, plants, scenarios, optimize)
+├── lib/                         # API client, Zustand stores, CSV parser/validator, Supabase helpers
+├── __tests__/                   # Frontend Jest suites (21 tests across 5 suites)
+├── backend/
+│   ├── app/
+│   │   ├── api/                 # FastAPI route handlers (forecast, data, plants, assets, grid, optimization, weather)
+│   │   ├── core/                # Config, JWT/JWKS auth, Supabase client & mock fallback
+│   │   ├── models/              # Regional XGBoost .joblib.bak artifacts (Git LFS)
+│   │   └── services/            # Model registry, artifact validation, inference service
+│   ├── ml/                      # Training, evaluation & Stage 3.1 diagnostic experiment code
+│   ├── tests/                   # Backend pytest suites (74 tests)
+│   ├── Dockerfile               # FastAPI + XGBoost container recipe
+│   └── requirements.txt         # Pinned Python 3.10 dependencies
+├── supabase/                    # SQL schema & RLS security migrations
+├── docs/AI_MODEL_ARCHITECTURE.md
+├── Dockerfile                   # Next.js container recipe
+├── docker-compose.yml           # Local multi-container orchestration template
+├── .env.local.example           # Safe frontend environment template
+├── backend/.env.example         # Safe backend environment template
+└── SETUP.md                     # Detailed setup instructions
 ```
 
 ---
 
-## Prerequisites
+## Quick Start
 
-- **Node.js** 20+ (verified on Node 24) and **npm** (this project standardizes on **`npm` + `package-lock.json`**; `pnpm-lock.yaml` was removed to keep one reproducible workflow).
-- **Python** 3.10+ (backend dependencies pinned in `backend/requirements.txt`).
-- *(Optional)* **Supabase project** for live persistence, Auth, and Row Level Security.
-- *(Optional)* **Groq API key** for AI chat and LLM-assisted optimization suggestions.
-- *(Optional)* **OpenWeather API key** for live weather lookups (otherwise simulated fallback weather is clearly labelled).
+### Prerequisites
+- **Node.js** 18+ (tested with Node 24 / npm)
+- **Python 3.10**
+- **Git LFS** (to download the two `.joblib.bak` XGBoost models: `~194 MB` total)
 
----
+### 1. Clone with Git LFS
+```bash
+git clone https://github.com/itzzkishore/PowerCast-AI.git
+cd PowerCast-AI
+git lfs pull
+```
 
-## Environment Variables
-
-**Never commit real secrets.** Configure the following variables in `backend/.env` and `.env.local`:
-
-### Backend (`backend/.env`)
+### 2. Configure Environment (Local Demo Mode)
+Copy `.env.local.example` → `.env.local` and `backend/.env.example` → `backend/.env`.  
+For zero-login local demo mode (with optional live Groq & OpenWeather):
 ```env
-ENVIRONMENT=development          # development | staging | production
-DEBUG=false                      # keep false in production
-ALLOW_DEMO_AUTH=true             # ONLY honored outside production; must be false in production
-CORS_ORIGINS=["http://localhost:3000","http://127.0.0.1:3000"]
-
-# Supabase (optional for local direct-CSV forecasting; required in production)
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-
-# JWT Verification (match your Supabase Auth signing setup)
-SUPABASE_JWKS_URL=               # Optional override; defaults to <SUPABASE_URL>/auth/v1/.well-known/jwks.json
-SUPABASE_JWT_ISSUER=             # Optional override; defaults to <SUPABASE_URL>/auth/v1
-SUPABASE_JWT_AUDIENCE=authenticated
-SUPABASE_JWT_SECRET=             # Legacy HS256 secret (only if your project uses symmetric HS256)
-
-# Optional external services
+# .env.local
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_ALLOW_DEMO_AUTH=true
+GROQ_API_KEY=
+GROQ_MODEL=openai/gpt-oss-120b
+OPENWEATHER_API_KEY=
+```
+```env
+# backend/.env
+ENVIRONMENT=development
+ALLOW_DEMO_AUTH=true
 OPENWEATHER_API_KEY=
 GROQ_API_KEY=
-GROQ_MODEL=llama3-8b-8192
+GROQ_MODEL=openai/gpt-oss-120b
 ```
 
-### Frontend (`.env.local`)
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-NEXT_PUBLIC_ALLOW_DEMO_AUTH=true   # Ignored in production builds (NODE_ENV=production)
-GROQ_API_KEY=
-GROQ_MODEL=llama-3.3-70b-versatile
-```
-
----
-
-## Installation & Startup
-
-### 1. Frontend (npm)
-```bash
-npm ci
-npm run dev
-# Dashboard: http://localhost:3000
-```
-
-### 2. Backend (Python 3.10)
-```bash
-python -m venv venv
-# Windows: venv\Scripts\activate.bat
-# macOS/Linux: source venv/bin/activate
-pip install -r backend/requirements.txt
-
+### 3. Run Backend & Frontend (Windows PowerShell)
+```powershell
+# Terminal 1 — FastAPI Backend
 cd backend
-python -m uvicorn app.main:app --reload
-# API: http://localhost:8000
-# Health: http://localhost:8000/health
+py -3.10 -m venv venv
+.\venv\Scripts\pip.exe install -r requirements.txt
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+# Terminal 2 — Next.js Frontend
+npm.cmd ci
+npm.cmd run dev
+```
+Open **`http://localhost:3000`**.
+
+### 4. Verification Suite
+```powershell
+# Backend tests (74 passed)
+cd backend; .\venv\Scripts\python.exe -m pytest -v
+
+# Frontend tests (5/5 suites, 21/21 passed) & TypeScript check
+npx.cmd jest --ci --watchAll=false
+npx.cmd tsc --noEmit
 ```
 
-> **Note:** Always run backend commands (`pytest`, `uvicorn`) from inside `backend/` so the root `supabase/` SQL migrations directory does not shadow the Python `supabase` package.
-
 ---
 
-## Database & Authentication Setup (Supabase)
+## Docker Configuration
 
-1. Apply migrations in order on your Supabase project:
-   - `supabase/migrations/001_initial_schema.sql`
-   - `supabase/migrations/20260129_model_registry.sql`
-   - `supabase/migrations/20261225_stage2_forecast_data_constraints.sql`
-   - `supabase/migrations/20261225_stage5_strict_rls.sql`
-2. **Pre-flight before enabling strict RLS:** Remove or reassign any legacy `'demo-user'` seed rows from `001_initial_schema.sql` to real `auth.users.id` UUIDs.
-3. **Production guard:** Both backend (`ALLOW_DEMO_AUTH`) and frontend (`NEXT_PUBLIC_ALLOW_DEMO_AUTH`) refuse to activate demo identity when running in production mode. Unauthenticated requests to protected routes (`/api/v1/plants`, `/api/v1/data`, `/api/v1/optimization`, `/api/v1/forecast`, `/api/chat`) return HTTP `401`.
-
----
-
-## CSV Upload & Regional XGBoost Forecasting
-
-- **Required CSV columns:** `timestamp` (ISO 8601), `output_mw` (finite numeric MW). Optional: `region_code`, `temperature`, `humidity`, `wind_speed`, `cloud_cover`, `irradiance`.
-- **History requirement:** Exactly **672 consecutive 15-minute observations** (7 days) with no duplicate timestamps and no missing intervals. Missing values are **never silently fabricated**.
-- **Supported regional load models:**
-  - `SOUTH_TN_TNEB` (`Asia/Kolkata`, `backend/app/models/xgboost_model_SOUTH_TN_TNEB.joblib.bak`)
-  - `SWISS_GRID` (`Europe/Zurich`, `backend/app/models/xgboost_model.joblib.bak`)
-- **Supported forecast targets:** `load` only. `solar`, `wind`, and `net_load` explicitly report as unsupported rather than duplicating the load forecast.
-- **No silent fallback:** Missing models, insufficient history, incomplete 672-step windows, or unconfigured databases return structured HTTP `400`/`403`/`404`/`422`/`503` errors.
-- **Direct-CSV mode (without Supabase):** You can validate and generate a genuine 96-step forecast via `POST /api/v1/forecast/predict` (proxied through `/api/forecast`). Responses explicitly indicate `data_source: "direct_csv"` and `persisted: false`.
-
----
-
-## Demo vs. Real Functionality
-
-| Area | Status | Notes |
-|---|---|---|
-| CSV validation & XGBoost 96-step load forecast | **Real** | Runs actual local `.joblib.bak` artifacts; no mock fallback |
-| Direct-CSV → Dashboard forecast chart | **Real (non-persisted)** | Clearly marked `direct_csv`, `persisted: false` |
-| Supabase persistence, Auth & strict RLS | **Implemented locally / pending live test** | Tested with mocked clients & ephemeral JWTs; needs live Supabase env |
-| AI Chat (`/api/chat`) | **Real when `GROQ_API_KEY` set** | Protected by server-side Supabase session verification |
-| Weather (`/api/weather`) | **Real when `OPENWEATHER_API_KEY` set** | Clearly labelled `SIMULATED` on fallback |
-| Grid status, IEX prices, SCADA, scenarios, patterns | **Simulated** | Explicitly labelled; no live Indian grid / SCADA integration |
-
----
-
-## Testing & Verification
+Container build recipes are included for reproducible deployment:
+- `Dockerfile` (Next.js frontend)
+- `backend/Dockerfile` (FastAPI + XGBoost backend)
+- `docker-compose.yml` (combined orchestration)
 
 ```bash
-# Backend tests (from inside backend/)
-pytest -v
-
-# Frontend tests
-npm test -- --ci --watchAll=false
-
-# TypeScript strict check
-npx tsc --noEmit
-
-# Production build
-npm run build
+docker compose up --build
 ```
 
 ---
 
-## Deployment
+## Limitations
 
-- `docker-compose.yml` and `backend/Dockerfile` / `Dockerfile` define containerized frontend and backend services.
-- Always configure explicit `CORS_ORIGINS`, `ENVIRONMENT=production`, `DEBUG=false`, `ALLOW_DEMO_AUTH=false`, and Supabase JWT verification keys before exposing the service.
-- Note: `slowapi` rate limiting is in-memory per process; use Redis or an API gateway for multi-worker deployments.
+- **No live SCADA / utility grid feed:** Frequency, reserves, and Command Center curves are explicitly marked simulated.
+- **Unverified dataset provenance:** Original `SWISS_GRID` training data is unavailable, and the recovered Tamil Nadu diagnostic CSV is unverified utility data.
+- **Plant metadata vs. ML input:** Plant type (`solar`/`wind`/`thermal`/`hydro`/`nuclear`), name, and capacity are metadata only; the XGBoost models forecast **total regional electrical load**.
+- **Production Auth:** Demo mode is strictly disabled when `NODE_ENV=production` / `ENVIRONMENT=production`; multi-user deployment requires configuring a live Supabase project and applying the SQL migrations.
 
 ---
 
-## Project Reports & Provenance
-
-Full audit, ML evaluation, runtime verification, and hardening history are preserved in the repository root:
-- `POWERCAST_AI_COMPLETE_TECHNICAL_AUDIT.md`
-- `STAGE_0_1_REPOSITORY_PREPARATION_AND_STABILIZATION.md`
-- `STAGE_2_REAL_DATA_PIPELINE_AND_XGBOOST_DASHBOARD.md`
-- `STAGE_2_1_FINAL_RUNTIME_VERIFICATION.md`
-- `STAGE_3_ML_CREDIBILITY_REPRODUCIBILITY_AND_EVALUATION.md`
-- `STAGE_3_1_XGBOOST_V2_DIAGNOSTIC_RESULTS.md`
-- `STAGE_4_FRONTEND_COMPLETION_REPORT.md`
-- `STAGE_5_SECURITY_AUTHENTICATION_REPORT.md`
-- `STAGE_6_FINAL_HARDENING_AND_CODE_QUALITY_REPORT.md`
+<div align="center">
+  <sub>Built by <a href="https://github.com/itzzkishore">Kishorekumar S</a> · Final-Year EEE Capstone Project (2026)</sub>
+</div>
