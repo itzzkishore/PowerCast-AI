@@ -47,3 +47,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# internal audit reports, agent notes & personal reference docs (kept locally, excluded from GitHub)
+AGENTS.md
+CHANGES.md
+GIT_STATUS_INSPECTION_SUMMARY.md
+POWERCAST_AI_*.md
+STAGE_*.md
+AI_MODEL_ARCHITECTURE.pdf
+Ai-based Electrical Load Forecasting*.pdf
+docs/prompt.pdf
