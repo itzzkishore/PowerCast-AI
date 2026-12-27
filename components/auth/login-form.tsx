@@ -106,6 +106,7 @@ export function LoginForm() {
                 <input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
@@ -128,6 +129,7 @@ export function LoginForm() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -174,7 +176,7 @@ export function LoginForm() {
                   <div className="w-full border-t border-(--neu-border)"></div>
                 </div>
                 <div className="relative flex justify-center text-[10px] font-black uppercase tracking-widest">
-                  <span className="px-4 bg-(--neu-bg) text-(--text-tertiary)">
+                  <span className="px-4 bg-(--surface) text-(--text-tertiary)">
                     Or continue with
                   </span>
                 </div>
@@ -232,7 +234,7 @@ export function LoginForm() {
             Don't have an account?{" "}
             <Link
               href="/signup"
-              className="text-(--accent) hover:underline font-medium"
+              className="text-(--accent-primary) hover:underline font-bold"
             >
               Sign up
             </Link>

@@ -129,21 +129,21 @@ export function ActiveModelIndicator({ className, compact = false }: ActiveModel
     return (
         <div
             className={cn(
-                "flex items-center gap-2 px-3 py-1 border border-(--border-default) transition-all",
+                "flex items-center gap-2 px-3 py-1 border border-(--border-default) transition-all whitespace-nowrap shrink-0",
                 config.bgColor,
                 className
             )}
         >
             <Icon
                 className={cn(
-                    "w-3 h-3",
+                    "w-3 h-3 shrink-0",
                     config.color,
                     config.animate && "animate-spin"
                 )}
             />
             <span
                 className={cn(
-                    "text-[10px] font-black uppercase tracking-widest",
+                    "text-[10px] font-black uppercase tracking-widest whitespace-nowrap",
                     modelStatus === 'loaded' ? "text-(--text-primary)" : config.color
                 )}
             >

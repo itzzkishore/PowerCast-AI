@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Routes that require authentication when Supabase Auth is enabled
 // (includes "/" because the main tabbed dashboard renders at the root path)
-const PROTECTED_ROUTES = ["/", "/dashboard", "/forecasts", "/plants", "/optimize", "/data"];
+const PROTECTED_ROUTES = ["/", "/dashboard", "/forecasts", "/plants", "/scenarios", "/optimize", "/data"];
 
 // Routes that should redirect to dashboard if authenticated
 const AUTH_ROUTES = ["/login", "/signup", "/forgot-password"];

@@ -32,14 +32,14 @@ export function Header() {
     <>
       {/* Industrial Header Bar */}
       <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-(--background)/80 backdrop-blur-md border-b border-(--border-default)">
-        <div className="max-w-7xl mx-auto h-full px-4 md:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto h-full px-4 md:px-6 flex items-center justify-between gap-4">
 
           {/* Logo + Name */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <div className="w-8 h-8 flex items-center justify-center bg-(--accent-primary) shadow-[0_0_15px_rgba(0,229,255,0.3)]">
               <Zap className="w-5 h-5 text-(--text-inverted)" />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-(--text-primary) headline hidden sm:block">
+            <span className="text-[10px] font-black uppercase tracking-widest text-(--text-primary) headline hidden sm:block whitespace-nowrap">
               POWERCAST <span className="text-(--accent-primary)">AI</span>
             </span>
           </div>
@@ -55,7 +55,7 @@ export function Header() {
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      "h-full flex items-center gap-2 px-4 border-b-2 transition-all duration-200 text-[10px] font-black uppercase tracking-widest",
+                      "h-full flex items-center gap-2 px-3 border-b-2 transition-all duration-200 text-[10px] font-black uppercase tracking-widest whitespace-nowrap",
                       isActive
                         ? "border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/5"
                         : "border-transparent text-(--text-muted) hover:text-(--text-primary) hover:bg-(--surface-elevated)"
@@ -70,9 +70,9 @@ export function Header() {
           </div>
 
           {/* Right: Controls */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 shrink-0">
             {/* Active Model Indicator - Desktop */}
-            <div className="hidden lg:block">
+            <div className="hidden 2xl:block shrink-0">
               <ActiveModelIndicator />
             </div>
 
@@ -115,13 +115,24 @@ export function Header() {
 
                   <div className="my-1 border-t border-(--border-default)" />
 
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-(--grid-critical) hover:bg-(--grid-critical)/10 transition-colors"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    Deactivate Session
-                  </button>
+                  {isAuthenticated || isDemoMode ? (
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-3 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-(--grid-critical) hover:bg-(--grid-critical)/10 transition-colors"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      Deactivate Session
+                    </button>
+                  ) : (
+                    <a
+                      href="/login"
+                      onClick={() => setIsProfileMenuOpen(false)}
+                      className="w-full flex items-center gap-3 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      Sign In
+                    </a>
+                  )}
                 </div>
               )}
             </div>

@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   keywords: ["energy", "grid forecasting", "industrial futurism", "load prediction", "TNEB", "power management"],
   authors: [{ name: "Industrial Intelligence Systems" }],
   manifest: "/manifest.json",
+  icons: { icon: "/icon.svg" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",

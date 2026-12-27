@@ -286,7 +286,7 @@ export function SignupForm() {
             Already have an account?{" "}
             <Link
               href="/login"
-              className="text-(--accent) hover:underline font-medium"
+              className="text-(--accent-primary) hover:underline font-bold"
             >
               Sign in
             </Link>

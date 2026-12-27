@@ -26,7 +26,7 @@ Keep responses concise, practical, and specific to Indian energy context.
 If asked about something unrelated to power/energy, politely redirect to your expertise area.
 Use MW, GW, INR/kWh units appropriate for Indian grid context.`
 
-const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile"
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b"
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 const MAX_MESSAGE_LENGTH = 2000
