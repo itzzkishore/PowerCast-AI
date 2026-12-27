@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Zap, Menu, X, User, LogOut, LayoutDashboard, TrendingUp, Sparkles, ShieldCheck, Factory, Layers } from "lucide-react"
-import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { useAuth } from "@/lib/hooks/use-auth"
 import { useNavigationStore, type TabId } from "@/lib/store/navigation-store"
 import { cn } from "@/lib/utils"
@@ -93,11 +92,6 @@ export function Header() {
             {/* Active Model Indicator - Desktop */}
             <div className="hidden 2xl:block shrink-0">
               <ActiveModelIndicator />
-            </div>
-
-            {/* Theme Toggle - Desktop */}
-            <div className="hidden md:block">
-              <ThemeToggle />
             </div>
 
             {/* User Profile - Desktop */}
@@ -211,16 +205,6 @@ export function Header() {
                     </button>
                   )
                 })}
-              </div>
-            </div>
-
-            {/* Theme Section */}
-            <div className="py-3 border-t border-(--border-subtle)">
-              <div className="flex items-center justify-between px-1">
-                <p className="text-[9px] font-black uppercase tracking-widest text-(--text-muted)">
-                  Theme
-                </p>
-                <ThemeToggle />
               </div>
             </div>
 

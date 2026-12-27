@@ -33,120 +33,53 @@
 }
 
 /* ============================================
-   THEME TOKENS - INDUSTRIAL COMMAND CENTER
+   SINGLE BALANCED SLATE THEME (NO LIGHT/DARK TOGGLE)
    ============================================ */
 
-:root {
-  /* Surface Colors - Crisp Industrial Light Palette */
-  --background: #F4F7F9;
-  --background-secondary: #E9ECEF;
-  --surface: #FFFFFF;
-  --surface-elevated: #F8FAFC;
-  --surface-glass: rgba(255, 255, 255, 0.7);
-
-  /* Accents - High Emission Colors (Adjusted for Light Mode visibility) */
-  --accent-primary: #008B8B;
-  /* Deep Cyan */
-  --accent-secondary: #E65100;
-  /* Warning Orange */
-  --accent-tertiary: #6200EA;
-  /* Deep Purple */
-
-  /* Status Colors - Critical Grid Metrics */
-  --grid-nominal: #00A040;
-  /* Stability Green */
-  --grid-warning: #FF8F00;
-  /* Imbalance Amber */
-  --grid-critical: #D50000;
-  /* Frequency Drop Red */
-
-  /* Status Aliases (used across many components) */
-  --accent-success: var(--grid-nominal);
-  --accent-warning: var(--grid-warning);
-
-  /* Text - High Contrast for Data Density */
-  --text-primary: #12181B;
-  /* Near Black */
-  --text-secondary: #3B494C;
-  /* Dark Slate */
-  --text-muted: #6C7A7D;
-  /* Medium Gray */
-  --text-subtle: #9CA8AB;
-  /* Light Gray */
-  --text-inverted: #FFFFFF;
-  /* For dark buttons/tags */
-
-  /* Borders & Separation */
-  --border-subtle: rgba(0, 0, 0, 0.05);
-  --border-default: rgba(0, 0, 0, 0.1);
-  --border-glow: rgba(0, 139, 139, 0.3);
-
-  /* Chart Specifics */
-  --chart-grid: rgba(0, 0, 0, 0.05);
-  --chart-axis: #6C7A7D;
-  --chart-prediction-fill: rgba(0, 139, 139, 0.1);
-
-  /* Neumorphic Shadow Tokens (Light Mode uses standard drop shadows) */
-  --shadow-dark: rgba(0, 0, 0, 0.1);
-  --shadow-light: rgba(255, 255, 255, 0.8);
-}
-
+:root,
 .dark {
-  /* Surface Colors - Deep Nocturnal Palette */
-  --background: #0B0E14;
-  --background-secondary: #0D1516;
-  --surface: #12181B;
-  --surface-elevated: #192122;
-  --surface-glass: rgba(18, 24, 27, 0.7);
+  /* Surface Colors — Balanced Mid-Tone Cool Slate */
+  --background: #1c2331;
+  --background-secondary: #171d29;
+  --surface: #232b3b;
+  --surface-elevated: #2c3548;
+  --surface-glass: rgba(35, 43, 59, 0.9);
 
-  /* Accents - High Emission Colors */
-  --accent-primary: #00E5FF;
-  /* Electric Cyan */
-  --accent-secondary: #FF8C00;
-  /* Nuclear Orange */
-  --accent-tertiary: #7C4DFF;
-  /* Pulse Purple */
+  /* Accents — Refined Engineering Palette */
+  --accent-primary: #38bdf8;
+  --accent-secondary: #f59e0b;
+  --accent-tertiary: #818cf8;
 
-  /* Status Colors - Critical Grid Metrics */
-  --grid-nominal: #00C853;
-  /* Stability Green */
-  --grid-warning: #FFD600;
-  /* Imbalance Amber */
-  --grid-critical: #FF1744;
-  /* Frequency Drop Red */
+  /* Status Colors — Crisp & Readable */
+  --grid-nominal: #34d399;
+  --grid-warning: #fbbf24;
+  --grid-critical: #f87171;
 
-  /* Status Aliases (used across many components) */
+  /* Status Aliases */
   --accent-success: var(--grid-nominal);
   --accent-warning: var(--grid-warning);
 
-  /* Text - High Contrast for Data Density */
-  --text-primary: #DCE4E5;
-  /* High-Readability Silver */
-  --text-secondary: #BAC9CC;
-  /* Muted Steel */
-  --text-muted: #849396;
-  /* Dimmed Slate */
-  --text-subtle: #3B494C;
-  /* Structural Text */
-  --text-inverted: #0B0E14;
-  /* For light buttons/tags */
+  /* Text — Balanced High Contrast */
+  --text-primary: #eef2f6;
+  --text-secondary: #c3cddb;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --text-inverted: #0f172a;
 
-  /* Borders & Separation */
-  --border-subtle: rgba(132, 147, 150, 0.1);
-  --border-default: rgba(132, 147, 150, 0.2);
-  --border-glow: rgba(0, 229, 255, 0.3);
+  /* Borders & Separation — Clearly Visible Hairlines */
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-default: rgba(148, 163, 184, 0.30);
+  --border-glow: rgba(56, 189, 248, 0.35);
 
-  /* Chart Specifics */
-  --chart-grid: rgba(132, 147, 150, 0.05);
-  --chart-axis: #849396;
-  --chart-prediction-fill: rgba(0, 229, 255, 0.1);
+  /* Chart Specifics — Clear Gridlines & Axes */
+  --chart-grid: rgba(148, 163, 184, 0.16);
+  --chart-axis: #94a3b8;
+  --chart-prediction-fill: rgba(56, 189, 248, 0.15);
 
-  /* Neumorphic Shadow Tokens */
-  --shadow-dark: rgba(0, 0, 0, 0.35);
-  --shadow-light: rgba(255, 255, 255, 0.03);
-}
+  /* Subtle Elevation Shadows */
+  --shadow-dark: rgba(10, 15, 28, 0.45);
+  --shadow-light: rgba(255, 255, 255, 0.04);
 
-:root, .dark {
   /* Legacy compatibility (Shadcn) */
   --foreground: var(--text-primary);
   --card: var(--surface);
@@ -159,15 +92,14 @@
   --secondary-foreground: var(--text-primary);
   --muted: var(--background-secondary);
   --muted-foreground: var(--text-muted);
-  --accent: var(--background-secondary);
+  --accent: var(--surface-elevated);
   --accent-foreground: var(--text-primary);
   --destructive: var(--grid-critical);
   --destructive-foreground: var(--text-primary);
   --border: var(--border-default);
   --input: var(--border-default);
   --ring: var(--accent-primary);
-  --radius: 0px;
-  /* SHARP CORNERS for Industrial Look */
+  --radius: 4px;
 }
 
 /* ============================================
@@ -182,15 +114,15 @@
   border-radius: var(--radius);
 }
 
-/* Glowing Border for Active/Critical states */
+/* Subtle Accent Border for Active states */
 .glow-border {
   border: 1px solid var(--accent-primary);
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.12);
 }
 
 .glow-border-orange {
   border: 1px solid var(--accent-secondary);
-  box-shadow: 0 0 15px rgba(255, 140, 0, 0.2);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.12);
 }
 
 /* Precision Data Container */
@@ -204,8 +136,9 @@
 
 /* Monospace Data Text */
 .data-mono {
-  font-family: "Space Grotesk", monospace;
-  letter-spacing: -0.02em;
+  font-family: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 /* Pulse Animation for Live Telemetry */
@@ -235,7 +168,7 @@
   body {
     background-color: var(--background);
     color: var(--text-primary);
-    font-family: "Inter", sans-serif;
+    font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
     letter-spacing: -0.01em;
   }
 
@@ -244,10 +177,9 @@
   h3,
   h4,
   .headline {
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -343,7 +275,7 @@
   body {
     background-color: var(--background);
     color: var(--text-primary);
-    font-family: var(--font-sans);
+    font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;

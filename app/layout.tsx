@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter } from "next/font/google"
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/providers/theme-provider"
 import { QueryProvider } from "@/components/providers/query-provider"
@@ -9,24 +9,31 @@ import { Header } from "@/components/layout/header"
 import { ChatAssistant } from "@/components/chat/chat-assistant"
 import { Toaster } from "react-hot-toast"
 
-const inter = Inter({ 
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: '--font-inter',
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-plus-jakarta",
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jetbrains-mono",
 })
 
 export const metadata: Metadata = {
-  title: "POWERCAST AI // INDUSTRIAL_COMMAND_CENTER",
-  description: "High-precision grid telemetry, autonomous load forecasting, and industrial-grade optimization engine powered by XGBoost and Groq Intelligence.",
-  generator: "Powercast AI Core v2.0",
-  applicationName: "Powercast AI",
-  keywords: ["energy", "grid forecasting", "industrial futurism", "load prediction", "TNEB", "power management"],
-  authors: [{ name: "Industrial Intelligence Systems" }],
+  title: "PowerCast AI — Electricity Load Forecasting & Grid Analytics",
+  description: "Regional 15-minute electricity demand forecasting with XGBoost, conformal uncertainty intervals, and Groq-powered grid analytics.",
+  generator: "PowerCast AI",
+  applicationName: "PowerCast AI",
+  keywords: ["energy", "grid forecasting", "xgboost", "load prediction", "TNEB", "power management"],
+  authors: [{ name: "PowerCast AI" }],
   manifest: "/manifest.json",
   icons: { icon: "/icon.svg" },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Powercast AI",
+    statusBarStyle: "default",
+    title: "PowerCast AI",
   },
 }
 
@@ -35,7 +42,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#050b1a",
+  themeColor: "#1c2331",
 }
 
 export default function RootLayout({
@@ -44,13 +51,13 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html lang="en" suppressHydrationWarning className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}>
       <head>
         <meta charSet="utf-8" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="theme-color" content="#050b1a" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="theme-color" content="#1c2331" />
       </head>
       <body className="antialiased bg-(--background) text-(--text-primary) font-sans" suppressHydrationWarning>
         <ThemeProvider>
@@ -68,11 +75,9 @@ export default function RootLayout({
                     background: 'var(--surface-elevated)',
                     color: 'var(--text-primary)',
                     border: '1px solid var(--border-default)',
-                    borderRadius: '0px',
-                    fontSize: '10px',
-                    fontWeight: '900',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.1em',
+                    borderRadius: '4px',
+                    fontSize: '12px',
+                    fontWeight: '600',
                   },
                 }}
               />
