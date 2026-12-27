@@ -38,6 +38,13 @@
 
 ## Application Screenshots
 
+<div align="center">
+
+<img src="assets/screenshots/03-forecasts-waveform.png" alt="GridSense AI 96-Step XGBoost Load Forecast Waveform with Q10-Q90 Conformal Band" width="96%">
+<p><em><strong>24-Hour XGBoost Load Forecast (Real Backend Inference):</strong> 96 × 15-minute point predictions with shaded <code>Q10–Q90</code> (nominal 90%) conformal uncertainty band generated from a 672-row synthetic <code>SOUTH_TN_TNEB</code> test CSV.</em></p>
+
+</div>
+
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
