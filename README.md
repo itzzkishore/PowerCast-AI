@@ -22,17 +22,34 @@
 </p>
 
 <p>
+  <a href="#application-screenshots">Screenshots</a> •
   <a href="#project-overview">Overview</a> •
-  <a href="#real-vs-simulated-features">Features</a> •
   <a href="#system-architecture">Architecture</a> •
+  <a href="#xgboost-model-architecture">XGBoost Details</a> •
   <a href="#model-evaluation-results">ML Results</a> •
-  <a href="#repository-structure">Structure</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#docker-configuration">Docker</a> •
   <a href="#limitations">Limitations</a>
 </p>
 
 </div>
+
+---
+
+## Application Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="assets/screenshots/01-command-center.png" alt="GridSense AI Command Center view" width="100%">
+      <p><sub><strong>Command Center (Overview):</strong> Real FastAPI health check (<code>API: ONLINE</code>, <code>ML MODEL: LOADED</code>, <code>DATABASE: MOCK / OFF</code>), live <strong>OpenWeather</strong> telemetry (Chennai), and clearly labeled simulated grid load curve &amp; frequency.</sub></p>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="assets/screenshots/02-dashboard-upload.png" alt="GridSense AI Dashboard CSV Upload and Region Selection" width="100%">
+      <p><sub><strong>Dashboard (CSV Upload &amp; Inference):</strong> Regional XGBoost model selector (<code>SOUTH_TN_TNEB [.bak]</code> / <code>SWISS_GRID [.bak]</code>), plant metadata inputs, and validated 672-row 15-minute CSV dropzone.</sub></p>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -87,24 +104,73 @@ flowchart LR
 
 ---
 
+## XGBoost Model Architecture
+
+### 1. Multi-Horizon Design & 21 Engineered Features
+Each regional artifact stores **96 independent XGBoost regressors** (one specialist model per 15-minute forecast horizon `h = 1..96`, covering 24 hours):
+
+| Feature Group | Count | Exact Features |
+|---|---:|---|
+| **Load Lags** | `4` | `lag_1h` (4 steps), `lag_6h` (24 steps), `lag_24h` (96 steps), `lag_168h` (672 steps) |
+| **Rolling Statistics** | `4` | `rolling_mean_24h`, `rolling_std_24h`, `rolling_mean_168h`, `rolling_std_168h` |
+| **Cyclical / Calendar** | `8` | `hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`, `month_sin`, `month_cos`, `is_weekend`, `is_peak_hour` |
+| **Weather Slots** | `5` | `temperature`, `humidity`, `wind_speed`, `cloud_cover`, `irradiance` |
+| **Total** | **`21`** | Standardized using train-only means/stds (zero-variance features safely zero-centered) |
+
+### 2. Documented Optuna Tuning (`SWISS_GRID` Historical Metadata)
+> **Provenance Note:** The original `SWISS_GRID` training dataset is absent from the repository; the parameters and metrics below are **documented historical artifact metadata** (from [`docs/AI_MODEL_ARCHITECTURE.md`](docs/AI_MODEL_ARCHITECTURE.md)), not independently re-verified against live grid telemetry.
+
+- **Tuning setup:** `50` Optuna trials · Objective: CV MAPE · Best CV MAPE: `1.91%` · Tuning time: `1.21 min`
+- **Selected hyperparameters:** `max_depth=7`, `learning_rate=0.0612`, `subsample=0.823`, `colsample_bytree=0.919`, `min_child_weight=5`, `gamma=0.0165`, `reg_alpha=0.00185`, `reg_lambda=0.656`, `n_estimators=500`
+- **Reported historical test metrics:** Test MAPE `0.91%` · MAE `69.16 MW` · Q90 coverage `91.04%` · Inference `157.83 ms`
+- **Reported horizon MAPE:** `15m`: `0.93%` · `3h`: `0.91%` · `6h`: `0.89%` · `12h`: `0.90%` · `18h`: `0.96%` · `24h`: `0.95%`
+
+> **Transparency on Model Comparisons:** No verified evidence exists in this repository that other model families (e.g., LSTM, Prophet, ARIMA, Random Forest) were trained and benchmarked prior to selecting XGBoost. The recorded comparisons below evaluate **3 naive baselines** and **3 XGBoost architectures** on identical held-out timestamps.
+
+---
+
 ## Model Evaluation Results
 
-Diagnostic benchmark executed with **strict chronological splits**, **96-step purge gaps** between every boundary, train-only preprocessing, and held-out test evaluation (`n = 2,464` windows) on a recovered **unverified** 6-month Tamil Nadu dataset (`17,472` rows):
+Diagnostic benchmark executed in [`backend/ml/experiments/run_stage3_1_diagnostic.py`](backend/ml/experiments/run_stage3_1_diagnostic.py) ([`results.json`](backend/ml/experiments/stage3_1_v2_diagnostic/results.json)) on a recovered **unverified** 6-month Tamil Nadu dataset (`17,472` consecutive 15-min rows, `2024-01-01` → `2024-06-30`, `16,704` supervised windows).
 
-> **Dataset Provenance Note:** The recovered diagnostic CSV is **not** verified TANTRANSCO/TNEB utility telemetry. These metrics are reported transparently for engineering benchmarking — not as live operational accuracy guarantees.
+> **Dataset Provenance Warning:** This diagnostic CSV is **not** verified TANTRANSCO/TNEB utility telemetry. Results are reported strictly for reproducible engineering benchmarking.
 
-| Method | MAPE (%) | MAE (MW) | RMSE (MW) | Q90 Coverage |
-|---|---:|---:|---:|---:|
-| Persistence baseline | `19.61%` | `2,455.7` | `3,024.7` | — |
-| **Seasonal naive (24h)** | **`2.12%`** | **`265.6`** | **`331.6`** | — |
-| Seasonal naive (168h) | `2.16%` | `270.7` | `334.7` | — |
-| Existing `SOUTH_TN_TNEB.joblib.bak` | `2.54%` | `329.8` | `402.4` | `77.3%` *(under-covered)* |
-| **Diagnostic V2 Residual XGBoost + Weather** | `2.12%` | `266.3` | `332.6` | **`90.9%` *(calibrated)*** |
+### 1. Strict Purged Chronological Splits (`96`-step / 24h Purge Gap)
 
-**Key Engineering Takeaways:**
-- Reproducible residual-learning (`target = load[t+h] - load[t+h-96]`) + finite-sample split conformal calibration reduced MAE by **19.2%** versus the original `.joblib.bak` artifact and achieved **90.9%** empirical `Q90` coverage (beating the 24h baseline at the 15-minute horizon: `1.75%` vs `2.11%`).
-- `SWISS_GRID` artifact metadata records `0.91%` MAPE historically, though its original training dataset is absent from the repository and is treated as unverified historical metadata.
-- Reproducible diagnostic code & metrics: [`backend/ml/experiments/run_stage3_1_diagnostic.py`](backend/ml/experiments/run_stage3_1_diagnostic.py) and [`results.json`](backend/ml/experiments/stage3_1_v2_diagnostic/results.json).
+| Split | Samples | UTC Anchor Start | UTC Anchor End |
+|---|---:|---|---|
+| `train` | `10,670` | `2024-01-08T00:00Z` | `2024-04-28T03:15Z` |
+| `val` | `1,641` | `2024-04-29T03:30Z` | `2024-05-16T05:30Z` |
+| `calib` *(conformal only)* | `1,641` | `2024-05-17T05:45Z` | `2024-06-03T07:45Z` |
+| **`test` *(held-out once)*** | **`2,464`** | **`2024-06-04T08:00Z`** | **`2024-06-29T23:45Z`** |
+
+### 2. Master Benchmark Comparison (`n = 2,464` Test Windows)
+
+| Method | MAPE (%) | MAE (MW) | RMSE (MW) | Bias (MW) | Q80 Cov | Q90 Cov | Q95 Cov | Q90 Width (MW) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `persistence` | `19.614` | `2,455.72` | `3,024.73` | `+14.86` | — | — | — | — |
+| **`seasonal_naive_24h`** | **`2.115`** | **`265.56`** | **`331.56`** | **`+3.13`** | — | — | — | — |
+| `seasonal_naive_168h` | `2.159` | `270.65` | `334.68` | `+1.23` | — | — | — | — |
+| `existing_south_tn_bak` *(original artifact)* | `2.537` | `329.84` | `402.38` | `-253.07` | `63.62%` | `77.27%` | `85.88%` | `993.8` |
+| `exp_a_direct_purged_nowx` | `4.517` | `593.45` | `700.25` | `-530.97` | `72.07%` | `84.77%` | `91.82%` | `1,849.0` |
+| `exp_b_residual_24h_nowx` | `2.123` | `266.47` | `332.74` | `+27.10` | `78.85%` | **`90.99%`** | **`95.84%`** | `1,117.2` |
+| `exp_c_residual_24h_anchor_wx` | `2.122` | `266.33` | `332.57` | `+28.05` | **`78.91%`** | **`90.94%`** | **`95.86%`** | `1,116.2` |
+
+### 3. Key-Horizon MAPE (%)
+
+| Method | `15m` | `1h` | `3h` | `6h` | `12h` | `18h` | `24h` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `persistence` | `2.258` | `4.277` | `11.627` | `21.566` | `30.914` | `21.569` | `2.108` |
+| `seasonal_naive_24h` | `2.114` | `2.113` | `2.113` | `2.112` | `2.115` | `2.118` | `2.108` |
+| `seasonal_naive_168h` | `2.159` | `2.159` | `2.154` | `2.156` | `2.161` | `2.160` | `2.157` |
+| `existing_south_tn_bak` | `1.891` | `2.122` | `2.654` | `2.941` | `3.112` | `2.123` | `2.005` |
+| `exp_a_direct_purged_nowx` | `2.323` | `2.960` | `4.804` | `5.879` | `5.975` | `2.991` | `2.419` |
+| `exp_b_residual_24h_nowx` | `1.906` | `2.125` | `2.121` | `2.124` | `2.126` | `2.128` | `2.117` |
+| **`exp_c_residual_24h_anchor_wx`** | **`1.745`** | `2.122` | `2.123` | `2.122` | `2.126` | `2.130` | `2.113` |
+
+**Key Takeaways:**
+- Residual learning (`target = load[t+h] - load[t+h-96]`) + finite-sample split conformal calibration reduced MAE by **19.2%** vs. the original artifact, improved `Q90` coverage from **`77.27%` → `90.94%`**, and outperformed `seasonal_naive_24h` at the `15m` horizon (`1.745%` vs. `2.114%`).
+- Because the diagnostic dataset is unverified, experimental V2 artifacts were **not** promoted to production.
 
 ---
 
@@ -113,6 +179,7 @@ Diagnostic benchmark executed with **strict chronological splits**, **96-step pu
 ```text
 PowerCast-AI/
 ├── app/                         # Next.js 15 App Router pages & API routes (/api/chat, /api/weather, /api/forecast)
+├── assets/screenshots/          # README UI screenshots (Command Center & Dashboard)
 ├── components/                  # Modular UI components (command center, dashboard, forecasts, plants, scenarios, optimize)
 ├── lib/                         # API client, Zustand stores, CSV parser/validator, Supabase helpers
 ├── __tests__/                   # Frontend Jest suites (21 tests across 5 suites)
